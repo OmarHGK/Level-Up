@@ -140,7 +140,7 @@
   const zs = () => S.c.map(c => c.z).sort((a, b) => a - b);
   const gateSlot = () => (S.c.length ? Math.max(...S.c.map(c => c.z)) : -1) + 1;
   const done = c => c.t.filter(t => t.s === 2).length;
-  const cleared = c => done(c) === c.t.length;                  // a course with 0 tasks counts as cleared
+  const cleared = c => c.t.length > 0 && done(c) === c.t.length; // a course with 0 tasks is never cleared
   const allCleared = () => S.c.length > 0 && S.c.every(cleared);
   const overdue = c => c.t.filter(t => t.s !== 2 && t.due && t.due < key(new Date())).length;
 
