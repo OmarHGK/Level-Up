@@ -130,6 +130,7 @@ dialog{box-shadow:inset 0 0 0 2px var(--in),6px 6px 0 var(--shc)}
 :root[data-theme="midnight"] h2::before{background:var(--acc2);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--acc2),0 0 12px #f2d27a66}
 :root[data-theme="midnight"] .brand{color:var(--acc2)}
 :root[data-theme="midnight"] button:hover{border-color:var(--acc2);color:var(--acc2)}
+:root[data-theme="midnight"] .g:hover{color:var(--opri);border-color:var(--pri)}
 :root[data-theme="midnight"] .nv.on{border-bottom-color:var(--acc2)}
 :root[data-theme="midnight"] .nv b{color:var(--acc2)}
 
