@@ -794,7 +794,7 @@ function aiShell(){
 <div class="mu sm">The key is stored only on this PC${AI.st.secure?" (encrypted)":""}. When you ask a question, your tasks and calendar are sent to Google. Free-tier limits apply.</div></div>`;
     return;
   }
-  p.innerHTML=head('<button data-ai="new" title="New chat">↺</button><button data-ai="cfg" title="Settings">⚙</button>')+`<div id="aim"></div>
+  p.innerHTML=head('<button data-ai="new" title="New chat">↺</button><button data-ai="cfg" title="Settings" aria-label="Settings">Set</button>')+`<div id="aim"></div>
 <div class="aia"><textarea id="aiin" placeholder="Ask, or tell me what to add, change or delete…" maxlength="1000"></textarea><button class="g" data-ai="send">▶</button></div>
 <div class="aifoot">Changes apply instantly and can be undone. Deleting a course or several items asks first.</div>`;
   aiMsgs();$("aiin").focus();
@@ -810,7 +810,7 @@ function aiMsgs(){
     if(m.r==="e"){h+=`<div class="am e">${esc(m.t)}${m.q?rb(i):""}</div>`;return}
     let pr="";
     if(m.items&&m.items.length){
-      pr=`<div class="aipr">${(m.state==="done"||m.state==="undone"?m.items.filter(x=>!x.ok):m.items).map(it=>`<div class="aii ${it.ok?"":"no"}">${it.ok?"•":"⚠"} ${esc(it.label)}${it.note?`<small>${esc(it.note)}</small>`:""}</div>`).join("")}`;
+      pr=`<div class="aipr">${(m.state==="done"||m.state==="undone"?m.items.filter(x=>!x.ok):m.items).map(it=>`<div class="aii ${it.ok?"":"no"}">${it.ok?"•":"Warning:"} ${esc(it.label)}${it.note?`<small>${esc(it.note)}</small>`:""}</div>`).join("")}`;
       if(m.state==="pending")pr+=`<div class="row"><button class="bad" data-ai="apply" data-i="${i}">Confirm</button><button data-ai="dismiss" data-i="${i}">Dismiss</button></div>`;
       else if(m.state==="done")pr+=m.rev===SV?`<div class="aist"><button data-ai="undo" data-i="${i}">↶ Undo</button></div>`:'<div class="aist x">Done</div>';
       else if(m.state==="undone")pr+='<div class="aist x">↶ Undone</div>';
