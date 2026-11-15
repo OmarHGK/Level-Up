@@ -145,15 +145,11 @@ dialog{box-shadow:inset 0 0 0 2px var(--in),6px 6px 0 var(--shc)}
 :root[data-theme="evergreen"] .brand{color:var(--acc);text-shadow:2px 2px 0 #0007}
 :root[data-theme="evergreen"] .nv.on{border-bottom-color:var(--acc)}
 
-/* JOURNAL: leather-bound book, gold hairline, book-tab navigation */
+/* JOURNAL: leather-bound book, gold hairline (nav uses the shared tab style) */
 :root[data-theme="journal"] .card2,:root[data-theme="journal"] .col,:root[data-theme="journal"] dialog,:root[data-theme="journal"] .qr{
   box-shadow:inset 0 0 0 2px var(--pn),inset 0 0 0 3px var(--in),4px 4px 0 var(--shc)}
 :root[data-theme="journal"] #nav{background:linear-gradient(180deg,#3a2616,var(--pn));border-bottom-color:#f2c14e99;box-shadow:inset 0 -2px 0 var(--lo),0 3px 0 var(--shc)}
 :root[data-theme="journal"] #nav::after{background:var(--acc)}
-:root[data-theme="journal"] .nv{border:3px solid transparent;border-bottom:0;margin:10px 0 -3px;padding:0 12px}
-:root[data-theme="journal"] .nv.on{background:var(--pn);border-color:var(--bd);color:var(--tx)}
-:root[data-theme="journal"] .nv:hover{background:#ffffff10;border-color:var(--in)}
-:root[data-theme="journal"] .nv:hover.on{border-color:var(--bd)}
 :root[data-theme="journal"] h2{color:var(--acc);text-shadow:0 0 10px #f2c14e44}
 :root[data-theme="journal"] h2::before{background:var(--acc);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--bd)}
 :root[data-theme="journal"] .brand{color:var(--acc)}
@@ -170,6 +166,4 @@ dialog{box-shadow:inset 0 0 0 2px var(--in),6px 6px 0 var(--shc)}
 .tp .pc1{display:flex;flex-direction:column;gap:3px;padding:4px;width:34%;background:var(--p2);border:2px solid var(--bd);box-shadow:inset 0 0 0 1px var(--in)}
 .tp .pc1 i{display:block;height:4px;width:80%;background:var(--tx)}.tp .pc1 i.s{width:55%;background:var(--mu)}
 .tp .pc1 i.p{height:5px;width:100%;background:var(--pri)}
-.tp .sws{position:absolute;left:6px;bottom:5px;display:flex;gap:3px}.tp .sws i{display:block;width:12px;height:7px;border:1px solid var(--shc)}
-
-@media (max-width:1400px){:root[data-theme="journal"] .nv{padding:0 7px;margin:10px 0 -3px}}
+.tp .sws{position:absolute;left:6px;bottom:5px;display:flex;gap:3px}.tp .sws i{display:block;width:12px;height:7px;border:1px solid var(--shc)} 
