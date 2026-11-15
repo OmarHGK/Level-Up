@@ -1,0 +1,174 @@
+/* ═════════ Level Up · themes ═════════
+   Loaded after the base styles in index.html. Each theme = a token set + a small "skin" of pixel effects.
+   Semantic hues never change meaning: green = done/easy, cyan = in progress/medium, magenta = high priority,
+   amber = medium priority/today, red = overdue/danger/hard.
+   Extra tokens: --hi/--lo button bevel, --in panel inner line, --st corner stud, --seg bar-segment gap,
+   --world scene background (art lives in assets/themes/, made by tools/gen-scenes.js), --wo scene opacity. */
+
+/* ───── NEON ARCADE · synthwave city, magenta + cyan glow ───── */
+:root,:root[data-theme="neon"],.tp[data-theme="neon"]{
+  --bg:#080818;--pn:#11113a;--p2:#1b1b52;--bd:#6a3cc8;--tx:#e8e8ff;--mu:#a0a0dc;
+  --g:#39ff88;--c:#2ee6ff;--m:#ff3df2;--a:#ffb020;--r:#ff4d6d;
+  --og:#001a0c;--oc:#001a2a;--om:#1a001a;--oa:#221500;--or:#2a0008;--pl:#4a4a9a;--opl:#ffffff;
+  --acc:#2ee6ff;--acc2:#ff7af6;--pri:#39ff88;--opri:#001a0c;
+  --shc:#000c;--scrim:#000a;--hov:#ffffff0c;--scan:#00000030;--tg:0 0 10px currentColor;--ng:0 0 14px var(--c);--cs:dark;
+  --hi:#9a7aff66;--lo:#00000077;--in:#2ee6ff40;--st:#2ee6ff;--seg:#080818;--wo:.95;
+  --world:url(assets/themes/neon.svg) bottom center/100% auto no-repeat,url(assets/themes/neon-sky.svg) 0 0/384px 256px repeat,linear-gradient(180deg,#05051a 0%,#1a0a44 55%,#3d1060 100%);
+  --pat:linear-gradient(#ffffff07 1px,transparent 1px) 0 0/100% 8px;
+}
+/* ───── MIDNIGHT · moonlit castle, indigo + gold double lines ───── */
+:root[data-theme="midnight"],.tp[data-theme="midnight"]{
+  --bg:#0a0e22;--pn:#111838;--p2:#1a2250;--bd:#3d4a8e;--tx:#e8ecff;--mu:#98a2d4;
+  --g:#5fd89a;--c:#5bc8f0;--m:#e07ad0;--a:#f0b84e;--r:#f2708a;
+  --og:#06180e;--oc:#05161d;--om:#220b1e;--oa:#241700;--or:#2a0a12;--pl:#3d4a8e;--opl:#e8ecff;
+  --acc:#a9c4ff;--acc2:#f2d27a;--pri:#f2d27a;--opri:#1a1430;
+  --shc:#000a;--scrim:#000b;--hov:#ffffff0c;--scan:transparent;--tg:0 0 8px #a9c4ff88;--ng:0 0 0 2px color-mix(in srgb,var(--c) 55%,transparent);--cs:dark;
+  --hi:#7a88d0aa;--lo:#00000088;--in:#f2d27a66;--st:#f2d27a;--seg:#0a0e22;--wo:.9;
+  --world:url(assets/themes/midnight.svg) bottom center/100% auto no-repeat,url(assets/themes/midnight-sky.svg) 0 0/384px 256px repeat,linear-gradient(180deg,#050816 0%,#0e1640 70%,#1a2258 100%);
+  --pat:none;
+}
+/* ───── EVERGREEN · wooden frames over a sunlit forest ───── */
+:root[data-theme="evergreen"],.tp[data-theme="evergreen"]{
+  --bg:#0f2218;--pn:#1b3426;--p2:#26462f;--bd:#8a6638;--tx:#eaf6e4;--mu:#a4c4a4;
+  --g:#58d66f;--c:#4cc9e4;--m:#e072c8;--a:#f0c04e;--r:#f07083;
+  --og:#04180d;--oc:#031a21;--om:#220b1e;--oa:#241800;--or:#2a0a12;--pl:#4a6a4c;--opl:#eaf6e4;
+  --acc:#9be86a;--acc2:#f0d890;--pri:#7bd957;--opri:#0a1f0e;
+  --shc:#0009;--scrim:#000b;--hov:#ffffff0c;--scan:transparent;--tg:none;--ng:0 0 0 2px color-mix(in srgb,var(--c) 50%,transparent);--cs:dark;
+  --hi:#b8925a;--lo:#3a2610;--in:#b8925a70;--st:#d8b070;--seg:#0f2218;--wo:.8;
+  --world:url(assets/themes/evergreen.svg) bottom center/100% auto no-repeat,url(assets/themes/evergreen-sky.svg) 0 14px/576px 144px repeat-x,linear-gradient(180deg,#1b4a5c 0%,#2a6a5a 55%,#2f7a4a 100%);
+  --pat:radial-gradient(#ffffff0a 1px,transparent 1.4px) 0 0/10px 10px;
+}
+/* ───── QUEST JOURNAL · desert ruins, copper leather and gold ───── */
+:root[data-theme="journal"],.tp[data-theme="journal"]{
+  --bg:#180f09;--pn:#271a11;--p2:#36251a;--bd:#8e5c2c;--tx:#f6e8c8;--mu:#bba37c;
+  --g:#6ad07a;--c:#5ac8e8;--m:#e070c8;--a:#f2b64a;--r:#f27060;
+  --og:#06180a;--oc:#04161c;--om:#220b1e;--oa:#241700;--or:#2a0a08;--pl:#6a4a2a;--opl:#f6e8c8;
+  --acc:#f2c14e;--acc2:#e0a468;--pri:#e0903c;--opri:#241408;
+  --shc:#000a;--scrim:#000b;--hov:#ffffff0c;--scan:transparent;--tg:0 0 8px #f2c14e55;--ng:0 0 0 2px color-mix(in srgb,var(--c) 50%,transparent);--cs:dark;
+  --hi:#ffd89a66;--lo:#00000088;--in:#f2c14e55;--st:#f2c14e;--seg:#180f09;--wo:.92;
+  --world:url(assets/themes/journal.svg) bottom center/100% auto no-repeat,url(assets/themes/journal-sky.svg) 0 0/384px 256px repeat,linear-gradient(180deg,#120a14 0%,#3a2030 45%,#7a3e28 80%,#a8622e 100%);
+  --pat:none;
+}
+
+/* ───── scene behind the content ───── */
+#wrap{position:relative;isolation:isolate}
+#wrap::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--world);opacity:var(--wo)}
+
+/* ───── pixel frame: double line + corner studs on every panel ───── */
+.card2,.col,.qr,.stat,.pop,#cmn,dialog,#aip,.card{
+  box-shadow:inset 0 0 0 2px var(--in),4px 4px 0 var(--shc);
+}
+#aip{box-shadow:none}
+.card2,.col,dialog,.qr{
+  background-image:linear-gradient(var(--st),var(--st)),linear-gradient(var(--st),var(--st)),linear-gradient(var(--st),var(--st)),linear-gradient(var(--st),var(--st)),var(--pat);
+  background-position:0 0,100% 0,0 100%,100% 100%,0 0;
+  background-size:5px 5px,5px 5px,5px 5px,5px 5px,auto;
+  background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,repeat;
+}
+.card{background-image:var(--pat)}
+.thm{box-shadow:inset 0 0 0 2px var(--in),4px 4px 0 var(--shc)}
+
+/* ───── buttons: bevelled pixel keys ───── */
+button{box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo),4px 4px 0 var(--shc)}
+button:active{box-shadow:inset 2px 2px 0 var(--lo),inset -2px -2px 0 var(--hi),1px 1px 0 var(--shc)}
+.bd button,.nb button{box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--lo),2px 2px 0 var(--shc)}
+.nv,.lk,.ql,.hud,.pop button,.crs.on{box-shadow:none}
+.crs{box-shadow:inset 6px 0 0 var(--cc,var(--bd)),inset 7px 1px 0 var(--hi),3px 3px 0 var(--shc)}
+.sw button{box-shadow:inset 2px 2px 0 #ffffff55,inset -2px -2px 0 #00000055}
+.g{box-shadow:inset 2px 2px 0 #ffffff59,inset -2px -2px 0 #00000059,4px 4px 0 var(--shc)}
+.g:active{box-shadow:inset 2px 2px 0 #00000059,inset -2px -2px 0 #ffffff40,1px 1px 0 var(--shc)}
+.bc{box-shadow:inset 6px 0 0 var(--cc,var(--bd)),inset 7px 1px 0 var(--hi),4px 4px 0 var(--shc)}
+.bc:active{box-shadow:inset 6px 0 0 var(--cc,var(--bd)),1px 1px 0 var(--shc)}
+input,select,textarea{box-shadow:inset 2px 2px 0 var(--lo)}
+
+/* ───── headings ───── */
+h2{display:flex;align-items:center;gap:12px}
+h2::before{content:"";flex:none;width:12px;height:12px;background:var(--acc);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--bd)}
+h3{text-shadow:var(--tg)}
+.pnl>header{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 12%,transparent),transparent 70%)}
+
+/* ───── bars: segmented fills ───── */
+.xb i,.hp i,.pbar i,.hud .hb i{
+  background-image:repeating-linear-gradient(90deg,transparent 0 6px,var(--seg) 6px 8px),linear-gradient(var(--fill,var(--pri)),var(--fill,var(--pri)))}
+.hp i{--fill:var(--r);background-image:repeating-linear-gradient(90deg,transparent 0 6px,var(--seg) 6px 8px),linear-gradient(90deg,var(--r),var(--m))}
+.pbar i{--fill:var(--g)}
+.xb,.hp,.pbar,.hud .hb{box-shadow:inset 0 2px 0 var(--lo)}
+
+/* ───── navigation ───── */
+#nav{box-shadow:0 3px 0 var(--shc)}
+.ico{width:16px;height:16px;flex:none;display:block}
+.nv b{display:grid;place-items:center;font:0 sans-serif;width:18px;height:18px}
+.nv.on{text-shadow:var(--tg)}
+.hud{border-color:var(--bd)}
+.hud .fl{width:12px;height:12px;color:var(--a);flex:none}
+
+/* ───── toasts, dialogs ───── */
+.tn,#toast{box-shadow:inset 2px 2px 0 #ffffff55,inset -2px -2px 0 #00000055,4px 4px 0 var(--shc)}
+dialog{box-shadow:inset 0 0 0 2px var(--in),6px 6px 0 var(--shc)}
+
+/* ═════════ per-theme skins ═════════ */
+
+/* NEON: glowing edges, scanlines, hollow-to-solid buttons */
+:root[data-theme="neon"] .card2,:root[data-theme="neon"] .col,:root[data-theme="neon"] dialog{
+  box-shadow:inset 0 0 0 2px var(--in),0 0 0 1px #2ee6ff22,0 0 18px #6a3cc855,4px 4px 0 var(--shc)}
+:root[data-theme="neon"] h2{text-shadow:0 0 12px var(--acc),0 0 2px var(--acc)}
+:root[data-theme="neon"] h2::before{background:var(--m);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c),0 0 12px var(--m)}
+:root[data-theme="neon"] button:hover{box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo),0 0 12px color-mix(in srgb,var(--acc) 55%,transparent),4px 4px 0 var(--shc)}
+:root[data-theme="neon"] .g:hover{box-shadow:inset 2px 2px 0 #ffffff59,inset -2px -2px 0 #00000059,0 0 16px var(--pri),4px 4px 0 var(--shc)}
+:root[data-theme="neon"] #nav{background:linear-gradient(180deg,#1a1050,var(--pn));border-bottom-color:var(--m);box-shadow:0 0 18px #ff3df255,0 3px 0 var(--shc)}
+:root[data-theme="neon"] #nav::after{background:var(--c);box-shadow:0 0 10px var(--c);width:120px}
+:root[data-theme="neon"] .xb i,:root[data-theme="neon"] .hud .hb i{box-shadow:0 0 10px var(--pri)}
+:root[data-theme="neon"] .hp i{box-shadow:0 0 10px var(--m)}
+:root[data-theme="neon"] .brand{text-shadow:0 0 10px var(--pri)}
+
+/* MIDNIGHT: gold hairline inside a navy frame, soft moon glow, flat keys */
+:root[data-theme="midnight"] .card2,:root[data-theme="midnight"] .col,:root[data-theme="midnight"] dialog,:root[data-theme="midnight"] .qr{
+  border-color:var(--bd);box-shadow:inset 0 0 0 2px var(--pn),inset 0 0 0 3px var(--in),4px 4px 0 var(--shc)}
+:root[data-theme="midnight"] #nav{background:linear-gradient(180deg,#161e48,var(--pn));border-bottom-color:#f2d27a88}
+:root[data-theme="midnight"] #nav::after{background:var(--acc2);width:140px}
+:root[data-theme="midnight"] h2{color:var(--acc2);text-shadow:0 0 10px #f2d27a55}
+:root[data-theme="midnight"] h2::before{background:var(--acc2);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--acc2),0 0 12px #f2d27a66}
+:root[data-theme="midnight"] .brand{color:var(--acc2)}
+:root[data-theme="midnight"] button:hover{border-color:var(--acc2);color:var(--acc2)}
+:root[data-theme="midnight"] .nv.on{border-bottom-color:var(--acc2)}
+:root[data-theme="midnight"] .nv b{color:var(--acc2)}
+
+/* EVERGREEN: chunky wood frame, grass-green keys, mossy header */
+:root[data-theme="evergreen"] .card2,:root[data-theme="evergreen"] .col,:root[data-theme="evergreen"] dialog,:root[data-theme="evergreen"] .qr{
+  border-width:4px;box-shadow:inset 0 0 0 2px var(--lo),inset 0 0 0 4px var(--in),4px 4px 0 var(--shc)}
+:root[data-theme="evergreen"] #nav{background:linear-gradient(180deg,#2a4a30,var(--pn));border-bottom:4px solid var(--bd);box-shadow:inset 0 -2px 0 var(--lo),0 3px 0 var(--shc)}
+:root[data-theme="evergreen"] #nav::after{bottom:-4px;height:4px;background:var(--acc)}
+:root[data-theme="evergreen"] button{background-image:linear-gradient(180deg,#ffffff10,transparent 50%)}
+:root[data-theme="evergreen"] h2{color:var(--acc2);text-shadow:2px 2px 0 #0007}
+:root[data-theme="evergreen"] h2::before{background:var(--acc);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--bd)}
+:root[data-theme="evergreen"] .brand{color:var(--acc);text-shadow:2px 2px 0 #0007}
+:root[data-theme="evergreen"] .nv.on{border-bottom-color:var(--acc)}
+
+/* JOURNAL: leather-bound book, gold hairline, book-tab navigation */
+:root[data-theme="journal"] .card2,:root[data-theme="journal"] .col,:root[data-theme="journal"] dialog,:root[data-theme="journal"] .qr{
+  box-shadow:inset 0 0 0 2px var(--pn),inset 0 0 0 3px var(--in),4px 4px 0 var(--shc)}
+:root[data-theme="journal"] #nav{background:linear-gradient(180deg,#3a2616,var(--pn));border-bottom-color:#f2c14e99;box-shadow:inset 0 -2px 0 var(--lo),0 3px 0 var(--shc)}
+:root[data-theme="journal"] #nav::after{background:var(--acc)}
+:root[data-theme="journal"] .nv{border:3px solid transparent;border-bottom:0;margin:10px 0 -3px;padding:0 12px}
+:root[data-theme="journal"] .nv.on{background:var(--pn);border-color:var(--bd);color:var(--tx)}
+:root[data-theme="journal"] .nv:hover{background:#ffffff10;border-color:var(--in)}
+:root[data-theme="journal"] .nv:hover.on{border-color:var(--bd)}
+:root[data-theme="journal"] h2{color:var(--acc);text-shadow:0 0 10px #f2c14e44}
+:root[data-theme="journal"] h2::before{background:var(--acc);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--bd)}
+:root[data-theme="journal"] .brand{color:var(--acc)}
+:root[data-theme="journal"] button{background-image:linear-gradient(180deg,#ffffff14,transparent 55%)}
+
+/* boss glow per theme (not while the hit flash plays) */
+
+/* ───── theme previews in Settings ───── */
+.tp{position:relative;display:block;height:104px;overflow:hidden;background:var(--bg);color:var(--tx);border:3px solid var(--bd)}
+.tp .tps{position:absolute;inset:0;background:var(--world);opacity:var(--wo)}
+.tp .tb{position:relative;display:flex;gap:4px;align-items:center;height:16px;padding:0 6px;background:var(--pn);border-bottom:2px solid var(--bd)}
+.tp .tb i{display:block;width:18px;height:4px;background:var(--bd)}.tp .tb i.a{background:var(--acc)}
+.tp .tc{position:relative;display:flex;gap:6px;padding:6px 6px 0;align-items:flex-start}
+.tp .pc1{display:flex;flex-direction:column;gap:3px;padding:4px;width:34%;background:var(--p2);border:2px solid var(--bd);box-shadow:inset 0 0 0 1px var(--in)}
+.tp .pc1 i{display:block;height:4px;width:80%;background:var(--tx)}.tp .pc1 i.s{width:55%;background:var(--mu)}
+.tp .pc1 i.p{height:5px;width:100%;background:var(--pri)}
+.tp .sws{position:absolute;left:6px;bottom:5px;display:flex;gap:3px}.tp .sws i{display:block;width:12px;height:7px;border:1px solid var(--shc)}
+
+@media (max-width:1400px){:root[data-theme="journal"] .nv{padding:0 7px;margin:10px 0 -3px}}
