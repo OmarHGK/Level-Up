@@ -216,6 +216,15 @@ span.df{font:8px "Press Start 2P";padding:5px 6px;display:inline-block;border:0}
 *::-webkit-scrollbar-thumb:hover{background:var(--acc);background-clip:padding-box}
 *::-webkit-scrollbar-thumb:active{background:var(--pri);background-clip:padding-box}
 .ico.fl{display:inline-block;vertical-align:-2px;width:16px;height:16px;color:var(--a)}
+.ico.ib{display:inline-block;vertical-align:-3px;margin-right:6px}.ico.ib.s{width:8px;height:8px;vertical-align:-1px;margin-right:4px}.ico.ib.o{margin:0;vertical-align:middle}
+/* badge pixel icons: 8x8 grid drawn with box-shadow pixels (no images, so the CSP stays untouched); colour follows the badge text colour */
+.pr::before,.df::before{content:"";display:inline-block;width:1px;height:1px;margin:0 11px 0 0;vertical-align:middle;position:relative;top:-4px}
+.pr.p0::before,.df.p0::before{box-shadow:0px 1px currentColor,1px 1px currentColor,6px 1px currentColor,7px 1px currentColor,1px 2px currentColor,2px 2px currentColor,5px 2px currentColor,6px 2px currentColor,2px 3px currentColor,3px 3px currentColor,4px 3px currentColor,5px 3px currentColor,3px 4px currentColor,4px 4px currentColor}
+.pr.p1::before,.df.p1::before{box-shadow:0px 1px currentColor,1px 1px currentColor,2px 1px currentColor,3px 1px currentColor,4px 1px currentColor,5px 1px currentColor,6px 1px currentColor,7px 1px currentColor,0px 2px currentColor,1px 2px currentColor,2px 2px currentColor,3px 2px currentColor,4px 2px currentColor,5px 2px currentColor,6px 2px currentColor,7px 2px currentColor,0px 5px currentColor,1px 5px currentColor,2px 5px currentColor,3px 5px currentColor,4px 5px currentColor,5px 5px currentColor,6px 5px currentColor,7px 5px currentColor,0px 6px currentColor,1px 6px currentColor,2px 6px currentColor,3px 6px currentColor,4px 6px currentColor,5px 6px currentColor,6px 6px currentColor,7px 6px currentColor}
+.pr.p2::before,.df.p2::before{box-shadow:3px 0px currentColor,4px 0px currentColor,2px 1px currentColor,3px 1px currentColor,4px 1px currentColor,5px 1px currentColor,1px 2px currentColor,2px 2px currentColor,5px 2px currentColor,6px 2px currentColor,0px 3px currentColor,1px 3px currentColor,6px 3px currentColor,7px 3px currentColor,3px 4px currentColor,4px 4px currentColor,2px 5px currentColor,3px 5px currentColor,4px 5px currentColor,5px 5px currentColor,1px 6px currentColor,2px 6px currentColor,5px 6px currentColor,6px 6px currentColor,0px 7px currentColor,1px 7px currentColor,6px 7px currentColor,7px 7px currentColor}
+.pr.d0::before,.df.d0::before{box-shadow:0px 5px currentColor,1px 5px currentColor,0px 6px currentColor,1px 6px currentColor,0px 7px currentColor,1px 7px currentColor,3px 7px currentColor,4px 7px currentColor,6px 7px currentColor,7px 7px currentColor}
+.pr.d1::before,.df.d1::before{box-shadow:3px 3px currentColor,4px 3px currentColor,3px 4px currentColor,4px 4px currentColor,0px 5px currentColor,1px 5px currentColor,3px 5px currentColor,4px 5px currentColor,0px 6px currentColor,1px 6px currentColor,3px 6px currentColor,4px 6px currentColor,0px 7px currentColor,1px 7px currentColor,3px 7px currentColor,4px 7px currentColor,6px 7px currentColor,7px 7px currentColor}
+.pr.d2::before,.df.d2::before{box-shadow:6px 1px currentColor,7px 1px currentColor,6px 2px currentColor,7px 2px currentColor,3px 3px currentColor,4px 3px currentColor,6px 3px currentColor,7px 3px currentColor,3px 4px currentColor,4px 4px currentColor,6px 4px currentColor,7px 4px currentColor,0px 5px currentColor,1px 5px currentColor,3px 5px currentColor,4px 5px currentColor,6px 5px currentColor,7px 5px currentColor,0px 6px currentColor,1px 6px currentColor,3px 6px currentColor,4px 6px currentColor,6px 6px currentColor,7px 6px currentColor,0px 7px currentColor,1px 7px currentColor,3px 7px currentColor,4px 7px currentColor,6px 7px currentColor,7px 7px currentColor}
 </style>
 <link rel="stylesheet" href="themes.css">
 <link rel="stylesheet" href="characters/characters.css">
@@ -276,8 +285,8 @@ function dueInfo(t){
   const n=Math.round((pdate(t.due)-sod(new Date()))/DAY);
   return n<0?{c:"od",l:`${-n}d late`}:n===0?{c:"tdy",l:"Today"}:{c:"",l:n===1?"Tomorrow":dshort(t.due)};
 }
-const dchip=t=>{const i=dueInfo(t);return i?`<span class="dd ${i.c}" title="Due ${fmtD(pdate(t.due))}">${i.l}</span>`:""};
-const dbtn=t=>{const i=dueInfo(t);return`<button class="du ${i?i.c:""}" data-a="du" title="${i?"Due "+fmtD(pdate(t.due))+" · click to change":"Set a due date"}">${i?i.l:"+ Due"}</button>`};
+const dchip=t=>{const i=dueInfo(t);return i?`<span class="dd ${i.c}" title="Due ${fmtD(pdate(t.due))}">${i.c==="od"?ico("late","ib s"):""}${i.l}</span>`:""};
+const dbtn=t=>{const i=dueInfo(t);return`<button class="du ${i?i.c:""}" data-a="du" title="${i?"Due "+fmtD(pdate(t.due))+" · click to change":"Set a due date"}">${i?(i.c==="od"?ico("late","ib s"):"")+i.l:ico("add","ib s")+"Due"}</button>`};
 // Every course keeps one world-map slot (c.z) for life: the lowest free number, so deleting a course frees its slot.
 const freeZ=()=>{const u=new Set(S.c.map(c=>c.z));let z=0;while(u.has(z))z++;return z};
 const mkCourse=n=>{const u=[0,0,0,0,0];S.c.forEach(x=>u[x.k]++);const c={id:uid(),n,t:[],k:u.indexOf(Math.min(...u)),z:freeZ()};S.c.push(c);return c};
@@ -293,14 +302,25 @@ const ICO={
   ai:["...#....","...#....","..###...","#######.","..###...","...#.##.","......##","......##"],
   set:["...##...",".######.","###..###","##....##","##....##","###..###",".######.","...##..."],
   focus:["########",".######.","..####..","...##...","...##...","..####..",".######.","########"],
-  fire:["...#....","..##..#.","..###.#.",".#####.#",".#######","########",".######.","..####.."]
+  fire:["...#....","..##..#.","..###.#.",".#####.#",".#######","########",".######.","..####.."],
+  add:["...##...","...##...","...##...","########","########","...##...","...##...","...##..."],
+  edit:[".....##.","....###.","...###..","..###...",".###....","###.....","........","########"],
+  del:["..####..","########",".#.##.#.",".#.##.#.",".#.##.#.",".#.##.#.",".#.##.#.",".######."],
+  x:["##....##","###..###",".######.","..####..","..####..",".######.","###..###","##....##"],
+  done:["........","......##",".....###","##..###.","###.###.",".#####..","..###...","...#...."],
+  undo:["...#....","..##....",".###....","########","########",".###....","..##....","...#...."],
+  retry:["..####..",".##..##.","##....#.","##...###","##....#.","##......",".##..##.","..####.."],
+  late:["..####..",".#.##.#.","#..##..#","#..##..#","#...##.#","#......#",".#....#.","..####.."],
+  warn:["...##...","..####..","..#..#..",".##..##.",".##..##.","########","###..###","########"],
+  boss:[".######.","########","##.##.##","##.##.##","########",".######.",".#.##.#.",".#.##.#."],
+  lock:["..####..",".#....#.",".#....#.","########","###..###","###..###","###..###","########"]
 };
-const ico=(n,c="")=>{let d="";ICO[n].forEach((r,y)=>{for(let x=0;x<8;){if(r[x]!=="#"){x++;continue}let w=1;while(r[x+w]==="#")w++;d+=`M${x} ${y}h${w}v1h-${w}z`;x+=w}});return`<svg class="ico ${c}" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`};
+const ico=(n,c="",l="")=>{let d="";ICO[n].forEach((r,y)=>{for(let x=0;x<8;){if(r[x]!=="#"){x++;continue}let w=1;while(r[x+w]==="#")w++;d+=`M${x} ${y}h${w}v1h-${w}z`;x+=w}});return`<svg class="ico ${c}" viewBox="0 0 8 8" shape-rendering="crispEdges" ${l?`role="img" aria-label="${l}"`:'aria-hidden="true"'}><path fill="currentColor" d="${d}"/></svg>`};
 const pt=(s,c="s3")=>`<span class="pt ${c}">${CH.icon(s)}</span>`;
 function settings(){
   const ws=[["","Auto"],["6","Sat"],["0","Sun"],["1","Mon"]],hd=CH.get(S.char.id),hv=hd.variants[S.char.v];
   return`<div class="setw"><div class="top"><h2>Settings</h2></div>
-<section class="card2 sec"><h3>Appearance</h3><div class="mu sm" style="margin-bottom:12px">Theme</div><div class="tgrid">${THEMES.map(t=>{const on=S.theme===t.id;return`<button type="button" class="thm${on?" on":""}" data-a="theme" data-t="${t.id}" aria-pressed="${on}"><span class="tp" data-theme="${t.id}"><span class="tps"></span><span class="tb"><i class="a"></i><i></i><i></i></span><span class="tc"><span class="pc1"><i></i><i class="s"></i><i class="p"></i></span><span class="pc1"><i></i><i class="s"></i></span></span><span class="sws">${["g","c","m","a","r"].map(k=>`<i style="background:var(--${k})"></i>`).join("")}</span></span><span class="tn2"><b>${t.n}</b>${on?"<em>✓ ACTIVE</em>":""}</span><small>${t.d}</small></button>`}).join("")}</div></section>
+<section class="card2 sec"><h3>Appearance</h3><div class="mu sm" style="margin-bottom:12px">Theme</div><div class="tgrid">${THEMES.map(t=>{const on=S.theme===t.id;return`<button type="button" class="thm${on?" on":""}" data-a="theme" data-t="${t.id}" aria-pressed="${on}"><span class="tp" data-theme="${t.id}"><span class="tps"></span><span class="tb"><i class="a"></i><i></i><i></i></span><span class="tc"><span class="pc1"><i></i><i class="s"></i><i class="p"></i></span><span class="pc1"><i></i><i class="s"></i></span></span><span class="sws">${["g","c","m","a","r"].map(k=>`<i style="background:var(--${k})"></i>`).join("")}</span></span><span class="tn2"><b>${t.n}</b>${on?`<em>${ico("done","ib s")}ACTIVE</em>`:""}</span><small>${t.d}</small></button>`}).join("")}</div></section>
 <div class="sgrid">
 <section class="card2 sec"><h3>Hero</h3><div class="hsec" style="--ac:${hd.accent}">${pt(S.char,"s3 ac")}<div><b>${esc(hd.name)}</b><small>${esc(hv.name)} outfit · ${esc(hd.tag)}</small></div><button data-go="chars">Change hero</button></div></section>
 <section class="card2 sec"><h3>Player</h3><div class="row"><input id="sn" maxlength="24" value="${esc(S.name)}"><button class="g" data-a="sn">Save name</button></div></section>
@@ -319,16 +339,16 @@ function burst(x,y){for(let i=0;i<22;i++){const e=document.createElement("i");e.
 function award(t,x,y){if(t.g)return;t.g=1;const l=lvl();S.xp+=XP[t.d];const k=key(new Date());if(!S.days.includes(k))S.days.push(k);burst(x,y);toast(lvl()>l?`LEVEL UP! LVL ${lvl()}`:`+${XP[t.d]} XP`)}
 
 function nav(){
-  const l=lvl(),c=cur(),it=(v,i,t,on)=>`<button class="nv${on?" on":""}" data-go="${v}" title="${t}"><b>${ico(i)}</b><span>${t}</span></button>`;
+  const l=lvl(),c=cur(),it=(v,i,t,on)=>`<button class="nv${on?" on":""}" data-go="${v}" title="${t}" aria-label="${t}"><b>${ico(i)}</b><span>${t}</span></button>`;
   const h=`<div class="brand"><small>▶ PLAYER ONE</small><span>${esc(S.name.toUpperCase())}'S QUEST LOG</span></div><nav class="nvs">${it("dash","dash","Dashboard",V==="dash")}${it("quest","quest","Quest Map",V==="quest")}${it("focus","focus","Focus",V==="focus")}${it("cal","cal","Calendar",V==="cal")}${it("courses","courses","Courses",V==="courses"||!!c)}${it("chars","chars","Heroes",V==="chars")}</nav><div class="nsp"></div>${FOCUS.chip()}<button class="hud" data-go="dash" title="Level ${l} · ${S.xp} XP · ${streak()} day streak">${pt(S.char,"s1")}LVL ${l}<span class="hb"><i style="width:${S.xp%100}%"></i></span>${ico("fire","fl")}${streak()}</button><nav class="nvs"><button class="nv${AI.open?" on":""}" data-ai="toggle" title="Assistant"><b>${ico("ai")}</b><span>Assistant</span></button>${it("set","set","Settings",V==="set")}</nav>`;
   if(h!==NAVH){NAVH=h;$("nav").innerHTML=h}
 }
 function course(c){
   const h=hp(c);
   return`<div class="crow"><button class="crs all" data-go="courses" title="All courses">☰ All</button>${S.c.map(x=>`<button class="crs${x.id===c.id?" on":""}" data-go="${x.id}" style="--cc:var(--${PC[x.k]})" title="${esc(x.n)}">${esc(x.n)}</button>`).join("")}<span class="mu sm">Drop a task on a tab to move it</span></div><div class="top"><h2>${esc(c.n)}</h2><div class="acts"><button data-a="rn">Rename</button><button data-a="up">↑ Up</button><button data-a="dn">↓ Down</button><button class="bad" data-a="dc">Delete</button></div></div>
-<div class="boss"><div class="bl">BOSS HP ${Math.round(h.pct)}%${h.n&&!h.pct?" · ★ COURSE CLEARED ★":""}</div><div class="hp"><i style="width:${h.pct}%"></i></div></div>
+<div class="boss"><div class="bl">${ico("boss","ib s")}BOSS HP ${Math.round(h.pct)}%${h.n&&!h.pct?" · ★ COURSE CLEARED ★":""}</div><div class="hp"><i style="width:${h.pct}%"></i></div></div>
 <div class="addbar"><input id="tx" placeholder="New task…" maxlength="200"><div class="seg"><span>PRIORITY</span>${["Low","Med","High"].map((l,i)=>`<button type="button" data-sg="p" data-v="${i}" class="${NP===i?"on":""}">${l}</button>`).join("")}</div><div class="seg"><span>DIFFICULTY</span>${["Easy","Med","Hard"].map((l,i)=>`<button type="button" data-sg="d" data-v="${i}" class="${ND===i?"on":""}">${l} +${XP[i]}</button>`).join("")}</div><div class="seg"><span>DUE</span><button type="button" data-a="dueNew" id="dnb">${NDU?dshort(NDU):"None"}</button></div><button class="big g" data-a="add">Add task</button></div>
-<div class="board">${ST.map((n,s)=>{const ts=c.t.filter(t=>t.s===s);return`<div class="col" data-c="${c.id}" data-s="${s}"><h4>${n} · ${ts.length}</h4>${ts.map(t=>`<div class="card s${s}" draggable="true" data-id="${t.id}"><div class="ct">${esc(t.x)}</div><div class="bd"><button class="pr p${t.p}" data-a="pr" title="Change priority">${PN[t.p]}</button><button class="df d${t.d}" data-a="df" title="Change difficulty">${DN[t.d]} +${XP[t.d]}</button>${dbtn(t)}<button class="x" data-a="dt" title="Delete">✕</button></div></div>`).join("")}</div>`}).join("")}</div>`;
+<div class="board">${ST.map((n,s)=>{const ts=c.t.filter(t=>t.s===s);return`<div class="col" data-c="${c.id}" data-s="${s}"><h4>${n} · ${ts.length}</h4>${ts.map(t=>`<div class="card s${s}" draggable="true" data-id="${t.id}"><div class="ct">${esc(t.x)}</div><div class="bd"><button class="pr p${t.p}" data-a="pr" title="Change priority">${PN[t.p]}</button><button class="df d${t.d}" data-a="df" title="Change difficulty">${DN[t.d]} +${XP[t.d]}</button>${dbtn(t)}<button class="x" data-a="dt" title="Delete" aria-label="Delete">${ico("del","ib o")}</button></div></div>`).join("")}</div>`}).join("")}</div>`;
 }
 const cur=()=>S.c.find(c=>c.id===V);
 const TK=id=>{const f=find(id);return f&&f[0].t[f[1]]};
@@ -340,7 +360,7 @@ const px=(R,C,W,H)=>{let r="";R.forEach((l,y)=>[...l].forEach((ch,x)=>{if(C[ch])
 // The Quest Map hero is the hero chosen in the Heroes screen (40 x 48 px). Kept under the old name so the map code can stay as it is.
 // The Quest Map boss is drawn per theme in bosses.js.
 function quest(){return WORLD.shell()}
-const trow=(t,c)=>`<div class="tr" style="--cc:var(--${PC[c.k]})"><button class="qk" data-a="qd" data-id="${t.id}" title="Mark done">✓</button><div class="qm"><button class="ql" data-go="${c.id}" title="Open ${esc(c.n)}">${esc(t.x)}</button><small><span>${esc(c.n)}</span><span class="pr p${t.p}">${PN[t.p]}</span><span class="df d${t.d}">${DN[t.d]}</span>${t.s===1?'<span class="ip">In progress</span>':""}</small></div>${dchip(t)}</div>`;
+const trow=(t,c)=>`<div class="tr" style="--cc:var(--${PC[c.k]})"><button class="qk" data-a="qd" data-id="${t.id}" title="Mark done" aria-label="Mark done">${ico("done","ib o")}</button><div class="qm"><button class="ql" data-go="${c.id}" title="Open ${esc(c.n)}">${esc(t.x)}</button><small><span>${esc(c.n)}</span><span class="pr p${t.p}">${PN[t.p]}</span><span class="df d${t.d}">${DN[t.d]}</span>${t.s===1?'<span class="ip">In progress</span>':""}</small></div>${dchip(t)}</div>`;
 const crsCard=c=>{const h=hp(c),od=c.t.filter(t=>t.s!==2&&t.due&&t.due<key(new Date())).length;return`<button class="bc" data-go="${c.id}" style="--cc:var(--${PC[c.k]})"><span class="cn">${esc(c.n)}${h.n&&!h.pct?" ★":""}</span><span class="pbar"><i style="width:${h.n?h.d/h.n*100:0}%"></i></span><small>${h.d}/${h.n} done${h.n-h.d?` · ${h.n-h.d} open`:""}${od?` · <b class="odt">${od} overdue</b>`:""}</small></button>`};
 const pnl=(t,n,b,o={})=>`<section class="card2 pnl ${o.c||""}"><header><h4>${t} <i>${n}</i></h4>${o.a||""}</header><div class="pb">${b}</div></section>`;
 function dash(){
@@ -358,9 +378,9 @@ function dash(){
     oP=pnl("OVERDUE",over.length,rows(over)||em("Nothing overdue."),{c:over.length?"late":""}),
     uP=pnl("UPCOMING DEADLINES",soon.length,(rows(soon.slice(0,8))||em("No upcoming deadlines. Set a due date on a task to see it here."))+(soon.length>8?em(`+${soon.length-8} more`):"")),
     sP=pnl("TODAY'S SCHEDULE",sch.length,sch.map(o=>`<div class="sr${o.e<now?" past":""}" style="--cc:var(--${PC[o.ev.k]})"><time>${tm(new Date(o.s))}–${tm(new Date(o.e))}</time><span>${esc(o.ev.t)}</span></div>`).join("")||em("Nothing scheduled today."),{a:'<button class="lk" data-go="cal">Calendar ▸</button>'}),
-    cP=pnl("COURSE PROGRESS",S.c.length,S.c.length?`<div class="bg">${S.c.map(crsCard).join("")}</div>`:`${em("No courses yet.")}<div><button class="g" data-a="addc">+ Add your first course</button></div>`,{a:'<button class="lk" data-go="courses">All courses ▸</button>'});
-  return`<div class="dsh"><section class="card2 hero"><div class="hrow">${pt(S.char,"s3")}<div class="hi"><div class="hello">Welcome back, <b>${esc(S.name)}</b></div><div class="rk">${rank(l)} · LVL ${l}</div><div class="xb"><i style="width:${xp}%"></i></div><div class="mu sm">${xp}/100 XP · ${100-xp} to LVL ${l+1}</div></div><div class="stats"><div class="stat"><b>${ico("fire","fl")} ${streak()}</b><small>day streak</small></div><div class="stat"><b>${open.length}</b><small>open tasks</small></div><div class="stat${over.length?" warn":""}"><b>${over.length}</b><small>overdue</small></div></div></div><div class="qa"><span>QUICK ACTIONS</span><button class="g" data-a="nt">+ New task</button><button data-a="addc">+ New course</button><button data-a="nb">+ Calendar block</button></div></section><div class="dg"><div class="dcol">${over.length?oP+tP:tP+oP}</div><div class="dcol">${uP}${sP}</div></div>${cP}</div>`}
-function courses(){return`<div class="top"><h2>Courses</h2><div class="acts"><button class="g big" data-a="addc">+ Add course</button></div></div><div style="margin-top:20px">${S.c.length?`<div class="bg">${S.c.map(crsCard).join("")}</div>`:`<div class="card2 pnl"><div class="pb"><div class="em">No courses yet. Add one to start tracking tasks.</div></div></div>`}</div>`}
+    cP=pnl("COURSE PROGRESS",S.c.length,S.c.length?`<div class="bg">${S.c.map(crsCard).join("")}</div>`:`${em("No courses yet.")}<div><button class="g" data-a="addc">${ico("add","ib")}Add your first course</button></div>`,{a:'<button class="lk" data-go="courses">All courses ▸</button>'});
+  return`<div class="dsh"><section class="card2 hero"><div class="hrow">${pt(S.char,"s3")}<div class="hi"><div class="hello">Welcome back, <b>${esc(S.name)}</b></div><div class="rk">${rank(l)} · LVL ${l}</div><div class="xb"><i style="width:${xp}%"></i></div><div class="mu sm">${xp}/100 XP · ${100-xp} to LVL ${l+1}</div></div><div class="stats"><div class="stat"><b>${ico("fire","fl")} ${streak()}</b><small>day streak</small></div><div class="stat"><b>${open.length}</b><small>open tasks</small></div><div class="stat${over.length?" warn":""}"><b>${over.length}</b><small>overdue</small></div></div></div><div class="qa"><span>QUICK ACTIONS</span><button class="g" data-a="nt">${ico("add","ib")}New task</button><button data-a="addc">${ico("add","ib")}New course</button><button data-a="nb">${ico("add","ib")}Calendar block</button></div></section><div class="dg"><div class="dcol">${over.length?oP+tP:tP+oP}</div><div class="dcol">${uP}${sP}</div></div>${cP}</div>`}
+function courses(){return`<div class="top"><h2>Courses</h2><div class="acts"><button class="g big" data-a="addc">${ico("add","ib")}Add course</button></div></div><div style="margin-top:20px">${S.c.length?`<div class="bg">${S.c.map(crsCard).join("")}</div>`:`<div class="card2 pnl"><div class="pb"><div class="em">No courses yet. Add one to start tracking tasks.</div></div></div>`}</div>`}
 /* ───── Heroes: browse, preview and pick a character + outfit. Definitions live in characters/<id>.js ───── */
 const STATS=[["str","Strength","var(--r)"],["agi","Agility","var(--g)"],["int","Intelligence","var(--c)"],["sta","Stamina","var(--a)"]];
 function chars(){
@@ -373,7 +393,7 @@ function chars(){
 <div class="sbars">${STATS.map(([k,n,c])=>`<div class="sb"><span>${n.toUpperCase()}</span><div class="pips" style="--k:${c}" title="${d.stats[k]} / 5">${[1,2,3,4,5].map(i=>`<i class="${i<=d.stats[k]?"on":""}"></i>`).join("")}</div></div>`).join("")}</div>
 <div class="svh">OUTFIT · ${esc(v.name.toUpperCase())}</div>
 <div class="vars">${d.variants.map((x,i)=>`<button type="button" class="vr${i===CHB.v?" on":""}${mine&&S.char.v===i?" cur":""}" data-ch="var" data-v="${i}" title="${esc(x.name)}">${pt({id:d.id,v:i},"s2")}<span>${esc(x.name)}</span></button>`).join("")}</div>
-<button class="g big sel" data-ch="sel"${cur?" disabled":""}>${cur?"✓ Selected":"Select "+esc(d.name)}</button></div></section>
+<button class="g big sel" data-ch="sel"${cur?" disabled":""}>${cur?ico("done","ib")+"Selected":"Select "+esc(d.name)}</button></div></section>
 <section class="card2 roster"><div class="rgrid">${L.map(c=>`<button type="button" class="rc${c.id===d.id?" on":""}${c.id===S.char.id?" cur":""}" data-ch="pick" data-id="${c.id}" style="--ac:${c.accent}" title="${esc(c.name)}">${CH.emblem(c.id)}${pt({id:c.id,v:c.id===S.char.id?S.char.v:0},"s3 ac")}<b>${esc(c.name)}</b><small>${esc((c.tag||"").split(" · ")[0])}</small></button>`).join("")}</div></section></div></div>`;
 }
 function chStep(dir){const L=CH.list(),i=L.findIndex(c=>c.id===CHB.id),n=L[(i+dir+L.length)%L.length];CHB={id:n.id,v:n.id===S.char.id?S.char.v:0}}
@@ -407,7 +427,7 @@ function cal(){
     title=fm.toLocaleDateString("en",{month:"long",year:"numeric"});
     body=`<div class="mh">${[...Array(7)].map((_,i)=>`<div>${addD(g0,i).toLocaleDateString("en",{weekday:"short"}).toUpperCase()}</div>`).join("")}</div><div class="mg" style="grid-template-rows:repeat(${rows},minmax(0,1fr))">${[...Array(rows*7)].map((_,i)=>{const d=addD(g0,i),d0=d.getTime(),d1=addD(d,1).getTime(),L=os.filter(o=>o.s>=d0&&o.s<d1).sort((x,y)=>x.s-y.s);return`<div class="mc ${d.getMonth()!==fm.getMonth()?"ot":""} ${key(d)===tk?"td":""}" data-mday="${d0}"><b>${d.getDate()}</b>${L.slice(0,3).map(o=>`<div class="chip" data-ev="${o.ev.id}" data-os="${o.s}" style="--ec:var(--${PC[o.ev.k]})"><span>${tm(new Date(o.s))}</span>${esc(o.ev.t)}</div>`).join("")}${L.length>3?`<div class="more" data-wk="${d0}">+${L.length-3} more</div>`:""}</div>`}).join("")}</div>`;
   }
-  return`<div class="calw"><div class="ct"><h2>${title}</h2><button data-cc="prev">◀</button><button data-cc="today">Today</button><button data-cc="next">▶</button><button class="${M?"":"on"}" data-cc="w">Week</button><button class="${M?"on":""}" data-cc="m">Month</button><button class="g" data-cc="new">+ New block</button></div><div class="cw">${body}</div></div>`;
+  return`<div class="calw"><div class="ct"><h2>${title}</h2><button data-cc="prev">◀</button><button data-cc="today">Today</button><button data-cc="next">▶</button><button class="${M?"":"on"}" data-cc="w">Week</button><button class="${M?"on":""}" data-cc="m">Month</button><button class="g" data-cc="new">${ico("add","ib")}New block</button></div><div class="cw">${body}</div></div>`;
 }
 const fmtT=m=>{const h=Math.floor(m/60)%24;return`${h%12||12}:${p2(m%60)} ${h<12?"AM":"PM"}`};
 const fmtD=d=>`${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`;
@@ -440,7 +460,7 @@ document.addEventListener("contextmenu",e=>{
   if(V!=="cal")return;
   const t=e.target.closest(".ev,.chip");if(!t||!t.dataset.ev)return;
   e.preventDefault();CM={id:t.dataset.ev,os:+t.dataset.os};
-  const m=$("cmn");m.innerHTML='<button type="button" data-mn="edit">✎ Edit</button><button type="button" class="bad" data-mn="del">✕ Delete</button>';m.hidden=false;
+  const m=$("cmn");m.innerHTML='<button type="button" data-mn="edit">'+ico("edit","ib")+'Edit</button><button type="button" class="bad" data-mn="del">'+ico("del","ib")+'Delete</button>';m.hidden=false;
   m.style.left=Math.max(4,Math.min(e.clientX,innerWidth-m.offsetWidth-8))+"px";m.style.top=Math.max(4,Math.min(e.clientY,innerHeight-m.offsetHeight-8))+"px";
 });
 document.addEventListener("scroll",hideMn,true);
@@ -782,7 +802,7 @@ function aiPreview(calls){const keep=S;S=structuredClone(S);AI.dry=true;try{retu
 function aiShell(){
   const p=$("aip");p.hidden=!AI.open;nav();if(!AI.open)return;
   if(!AI.st){p.innerHTML='<div class="aid mu">Loading…</div>';return}
-  const head=(extra)=>`<div class="aih"><h3>✦ ASSISTANT</h3>${extra}<button data-ai="close" title="Close">✕</button></div>`;
+  const head=(extra)=>`<div class="aih"><h3>${ico("ai","ib")}ASSISTANT</h3>${extra}<button data-ai="close" title="Close" aria-label="Close">${ico("x","ib o")}</button></div>`;
   if(!AI.st.hasKey||AI.cfg){
     p.innerHTML=head("")+`<div class="aid"><div class="px" style="font-size:11px;color:var(--a)">${AI.st.hasKey?"ASSISTANT SETTINGS":"SETUP · FREE"}</div>
 <ol class="sm"><li>Open Google AI Studio and sign in with a Google account.</li><li>Click <b>Create API key</b> and copy it.</li><li>Paste it below.</li></ol>
@@ -794,7 +814,7 @@ function aiShell(){
 <div class="mu sm">The key is stored only on this PC${AI.st.secure?" (encrypted)":""}. When you ask a question, your tasks and calendar are sent to Google. Free-tier limits apply.</div></div>`;
     return;
   }
-  p.innerHTML=head('<button data-ai="new" title="New chat">↺</button><button data-ai="cfg" title="Settings" aria-label="Settings">Set</button>')+`<div id="aim"></div>
+  p.innerHTML=head('<button data-ai="new" title="New chat" aria-label="New chat">'+ico("retry","ib o")+'</button><button data-ai="cfg" title="Settings" aria-label="Settings">'+ico("set","ib o")+'</button>')+`<div id="aim"></div>
 <div class="aia"><textarea id="aiin" placeholder="Ask, or tell me what to add, change or delete…" maxlength="1000"></textarea><button class="g" data-ai="send">▶</button></div>
 <div class="aifoot">Changes apply instantly and can be undone. Deleting a course or several items asks first.</div>`;
   aiMsgs();$("aiin").focus();
@@ -804,16 +824,16 @@ function aiMsgs(){
   const box=$("aim");if(!box)return;
   let h="";
   if(!AI.msgs.length&&!AI.busy)h=`<div class="am a">Hi ${esc(S.name)}! Ask me what to work on, or tell me to add, edit or delete tasks, events and courses.</div><div class="aisug">${["What should I do first today?","Plan my day around my calendar","What's coming up this week?"].map(t=>`<button data-ai="sug">${t}</button>`).join("")}</div>`;
-  const last=AI.msgs.length-1,rb=i=>i===last&&!AI.busy?`<div class="aipr"><div class="row"><button data-ai="retry" data-i="${i}">↻ Retry</button></div></div>`:"";
+  const last=AI.msgs.length-1,rb=i=>i===last&&!AI.busy?`<div class="aipr"><div class="row"><button data-ai="retry" data-i="${i}">${ico("retry","ib")}Retry</button></div></div>`:"";
   AI.msgs.forEach((m,i)=>{
     if(m.r==="u"){h+=`<div class="am u">${aiFmt(m.t)}</div>`;return}
     if(m.r==="e"){h+=`<div class="am e">${esc(m.t)}${m.q?rb(i):""}</div>`;return}
     let pr="";
     if(m.items&&m.items.length){
-      pr=`<div class="aipr">${(m.state==="done"||m.state==="undone"?m.items.filter(x=>!x.ok):m.items).map(it=>`<div class="aii ${it.ok?"":"no"}">${it.ok?"•":"Warning:"} ${esc(it.label)}${it.note?`<small>${esc(it.note)}</small>`:""}</div>`).join("")}`;
+      pr=`<div class="aipr">${(m.state==="done"||m.state==="undone"?m.items.filter(x=>!x.ok):m.items).map(it=>`<div class="aii ${it.ok?"":"no"}">${it.ok?"•":ico("warn","ib s","Warning")} ${esc(it.label)}${it.note?`<small>${esc(it.note)}</small>`:""}</div>`).join("")}`;
       if(m.state==="pending")pr+=`<div class="row"><button class="bad" data-ai="apply" data-i="${i}">Confirm</button><button data-ai="dismiss" data-i="${i}">Dismiss</button></div>`;
-      else if(m.state==="done")pr+=m.rev===SV?`<div class="aist"><button data-ai="undo" data-i="${i}">↶ Undo</button></div>`:'<div class="aist x">Done</div>';
-      else if(m.state==="undone")pr+='<div class="aist x">↶ Undone</div>';
+      else if(m.state==="done")pr+=m.rev===SV?`<div class="aist"><button data-ai="undo" data-i="${i}">${ico("undo","ib")}Undo</button></div>`:'<div class="aist x">Done</div>';
+      else if(m.state==="undone")pr+='<div class="aist x">'+ico("undo","ib s")+'Undone</div>';
       else if(m.state==="no"&&m.items.some(x=>x.ok))pr+='<div class="aist x">Dismissed</div>';
       pr+="</div>";
     }
