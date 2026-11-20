@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const WH = 180, SP = 58, ZR = 28, ZS = 50;            // logical map height, slot spacing, island radius, trail stop spacing
-  const WS = { z: null, sel: null, zsel: null, edit: false, hp: {}, dn: {}, pos: {}, geoW: 0, ids: null, rv: false };            // entered zone id, selected task id, last hero positions
+  const WS = { z: null, sel: null, zsel: null, edit: false, hp: {}, dn: {}, pos: {}, geoW: 0, ids: null, rv: false, lg: false };            // entered zone id, selected task id, last hero positions
 
   /* ───── pixel painter: draws into a Uint32 buffer, then to a canvas ───── */
   function Painter(W, H, seed, pad) {
@@ -32,6 +32,7 @@
     const f = k => .5 * ((2 * b[k]) + (-a[k] + c[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (-a[k] + 3 * b[k] - 3 * c[k] + d[k]) * u * u * u); return [f(0), f(1)]; };
   const samp = pts => { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); const n = Math.max(2, Math.ceil(L * 2)), o = []; for (let i = 0; i <= n; i++) o.push(cr(pts, i / n)); return o; };
   const PAD = 160, SC = 3;                                  // margin painted around the world, base pixel scale
+  const FIT_MARGIN = .9;                                   // Fit and the opening view sit a little zoomed out (10%) so nothing hugs the frame or the map key
   const stamp = (mask, W, H, pts, r) => { for (const [px, py] of pts) { const x = Math.round(px) + PAD, y = Math.round(py) + PAD; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < W && Y < H) mask[Y * W + X] = 1; } } };
   const hash = s => { let h = 7; for (const ch of String(s)) h = h * 31 + ch.charCodeAt(0) | 0; return h; };
 
@@ -239,7 +240,7 @@
   /* camera: the whole world fits by default; wheel zooms, drag pans; never zoom out past the painted margin, so no empty space shows */
   function view(host, scene, Wi, id, focus, trailMode) {
     const hw = host.clientWidth, hh = host.clientHeight, sw = (Wi + 2 * PAD) * SC, sh = (WH + 2 * PAD) * SC;
-    const kmin = Math.max(hw / sw, hh / sh), kmax = 2, fitK = Math.max(kmin, Math.min(hw / (Wi * SC), hh / (WH * SC), kmax));
+    const kmin = Math.max(hw / sw, hh / sh), kmax = 2, fitK = Math.max(kmin, Math.min(hw / (Wi * SC) * FIT_MARGIN, hh / (WH * SC) * FIT_MARGIN, kmax));
     const V = WS.v && WS.v.id === id ? WS.v : (WS.v = { id, user: false });
     const clamp = () => { V.k = Math.max(kmin, Math.min(kmax, V.k)); V.tx = Math.min(0, Math.max(hw - sw * V.k, V.tx)); V.ty = Math.min(0, Math.max(hh - sh * V.k, V.ty)); };
     const apply = () => { clamp(); scene.style.transform = `translate(${V.tx}px,${V.ty}px) scale(${V.k})`; };
@@ -279,6 +280,7 @@
   }
 
   const KIND = [["camp", "EASY · rest point"], ["tower", "MEDIUM · watchtower"], ["skull", "HARD · skull gate"]];
+  const TORCH = { od: "#ff4d6d", tdy: "#ffb020", up: "#2ee6ff" };   // torch colour per due state: used by the map and by the key
   function zoneView(host, sc, c) {
     const z = paintZone(c), T = z.T, scene = el("div", "wsc"), stage = el("div", "wstage"), cv = clone(z.canvas); cv.className = "wbg";
     sceneBox(scene, stage, z.W, sc); scene.appendChild(cv); scene.appendChild(stage); WS.geoW = z.W; WS.pos = {}; scene.classList.toggle("edit", WS.edit);
@@ -289,7 +291,7 @@
       if (di && di.c === "od") { const f = el("i", "wfog"); f.style.cssText = `left:${-10 * sc}px;top:${6 * sc}px;width:${64 * sc}px;height:${44 * sc}px`; box.appendChild(f); }
       const cvs = clone(sprite(kind)); cvs.className = "wsp"; box.appendChild(cvs);
       if (t.p > 0 && !d) { const b = el("i", "wban p" + t.p); b.style.cssText = `--u:${sc}px;left:${33 * sc}px;top:${(t.p === 2 ? 8 : 14) * sc}px`; box.appendChild(b); }
-      if (t.due && !d) { const tc = clone(sprite("torch", di.c === "od" ? "#ff4d6d" : di.c === "tdy" ? "#ffb020" : "#2ee6ff")); tc.className = "wsp wtorch"; tc.style.cssText = `left:${-14 * sc}px;top:${2 * sc}px`; box.appendChild(tc); }
+      if (t.due && !d) { const tc = clone(sprite("torch", di.c === "od" ? TORCH.od : di.c === "tdy" ? TORCH.tdy : TORCH.up)); tc.className = "wsp wtorch"; tc.style.cssText = `left:${-14 * sc}px;top:${2 * sc}px`; box.appendChild(tc); }
       const btn = el("button", "wsb"); btn.dataset.w = "sel"; btn.dataset.id = t.id; btn.setAttribute("aria-label", t.x); box.appendChild(btn);
       if (WS.edit) { const lk = el("button", "wlk"); lk.dataset.id = t.id; lk.title = "Drag onto another landmark: this one must be done first"; lk.setAttribute("aria-label", "Link prerequisite from " + t.x); lk.style.cssText = `left:${33 * sc}px;top:${2 * sc}px;width:${8 * sc}px;height:${8 * sc}px`; box.appendChild(lk); }
       stage.appendChild(box);
@@ -348,19 +350,53 @@
   const valid = () => { if (WS.z && !S.c.some(c => c.id === WS.z)) { WS.z = null; WS.sel = null; } };
   function shell() {
     valid(); const l = lvl(), c = S.c.find(x => x.id === WS.z), A = art();
-    return `<div class="questw"><div class="dh"><div class="dl">${c ? `<button data-w="back">◂ World</button><h2>${esc(c.n)}</h2><span class="mu sm">${A.names[c.z % 4]} · ${done(c)}/${c.t.length} quests · boss: ${MINI.name(S.theme, MINI.assign(c.z).i)}</span><button data-w="fit">Fit</button>${WS.edit ? `<button data-w="chain" title="Make each task need the one before it">Chain in order</button><button data-w="unchain">Clear links</button>` : ""}<button class="g" data-w="add">${ico("add", "ib")}Task</button><button data-w="edit" class="${WS.edit ? "g" : ""}">${WS.edit ? ico("done", "ib") + "Done editing" : ico("edit", "ib") + "Edit"}</button>` : `<h2>Quest Map</h2><span class="mu sm">${WS.edit ? "Edit mode" : "Every zone is a course · click one to enter · wheel zooms, drag pans"}</span><button data-w="fit">Fit</button>${WS.edit ? `<button class="g" data-w="cnew">${ico("add", "ib")}Course</button>` : ""}<button data-w="edit" class="${WS.edit ? "g" : ""}">${WS.edit ? ico("done", "ib") + "Done editing" : ico("edit", "ib") + "Edit"}</button>`}</div><div class="card2 pc">${pt(S.char, "s2")}<div><div class="rk">${rank(l)}${slain() ? " · " + TITLE : ""}</div><div>LVL ${l} · ${S.xp} XP</div><div class="xb"><i style="width:${S.xp % 100}%"></i></div></div><div class="st">${ico("fire", "fl")} ${streak()}<small>day streak</small></div></div></div><div class="wvw">${WS.rv && !c ? `<div class="wrev" role="status"><b>${ico("boss", "ib s")}BOSS REVIVED</b><span>${BOSS.name(S.theme)} stirs again. Clear every zone to face it.</span><button data-w="rvx" aria-label="Dismiss">${ico("x", "ib o")}</button></div>` : ""}${WS.edit ? `<div class="wleg edit">${c ? "Drag a landmark to reorder · drag its ◆ onto another to make a prerequisite · click a link to remove it" : "Click a zone to rename or delete it · drag one onto another plot to swap places · click a dashed plot to add a course"}</div>` : c ? '<div class="wleg">flag done · campfire easy · tower medium · skull gate hard · chest reward</div>' : ""}<div class="wv" id="wv" tabindex="0"></div><aside id="wpn" class="card2" hidden></aside></div></div>`;
+    return `<div class="questw"><div class="dh"><div class="dl">${c ? `<button data-w="back">◂ World</button><h2>${esc(c.n)}</h2><span class="mu sm">${A.names[c.z % 4]} · ${done(c)}/${c.t.length} quests · boss: ${MINI.name(S.theme, MINI.assign(c.z).i)}</span><button data-w="fit">Fit</button>${WS.edit ? `<button data-w="chain" title="Make each task need the one before it">Chain in order</button><button data-w="unchain">Clear links</button>` : ""}<button class="g" data-w="add">${ico("add", "ib")}Task</button><button data-w="edit" class="${WS.edit ? "g" : ""}">${WS.edit ? ico("done", "ib") + "Done editing" : ico("edit", "ib") + "Edit"}</button>` : `<h2>Quest Map</h2><span class="mu sm">${WS.edit ? "Edit mode" : "Every zone is a course · click one to enter · wheel zooms, drag pans"}</span><button data-w="fit">Fit</button>${WS.edit ? `<button class="g" data-w="cnew">${ico("add", "ib")}Course</button>` : ""}<button data-w="edit" class="${WS.edit ? "g" : ""}">${WS.edit ? ico("done", "ib") + "Done editing" : ico("edit", "ib") + "Edit"}</button>`}</div><div class="card2 pc">${pt(S.char, "s2")}<div><div class="rk">${rank(l)}${slain() ? " · " + TITLE : ""}</div><div>LVL ${l} · ${S.xp} XP</div><div class="xb"><i style="width:${S.xp % 100}%"></i></div></div><div class="st">${ico("fire", "fl")} ${streak()}<small>day streak</small></div></div></div><div class="wvw">${WS.rv && !c ? `<div class="wrev" role="status"><b>${ico("boss", "ib s")}BOSS REVIVED</b><span>${BOSS.name(S.theme)} stirs again. Clear every zone to face it.</span><button data-w="rvx" aria-label="Dismiss">${ico("x", "ib o")}</button></div>` : ""}${WS.edit ? `<div class="wleg edit">${c ? "Drag a landmark to reorder · drag its ◆ onto another to make a prerequisite · click a link to remove it" : "Click a zone to rename or delete it · drag one onto another plot to swap places · click a dashed plot to add a course"}</div>` : ""}<div class="wv" id="wv" tabindex="0"></div><aside id="wpn" class="card2" hidden></aside></div></div>`;
+  }
+  /* ───── map key: a parchment panel in the corner. Every entry comes from the tables the map itself draws from (KIND, STL, TORCH, GATE) ───── */
+  const GATE = { locked: ["lock", "SEALED · clear every zone"], ready: ["boss", "READY · click to fight"], defeated: ["done", "DEFEATED · click to replay"] };
+  const ZICO = { done: "done", prog: "focus", open: "quest" };
+  const keyItems = c => c ? [
+    { s: "flag", l: "DONE · flag" }, ...KIND.map(([s, l]) => ({ s, l })), { s: "chest", l: "REWARD · chest" },
+    { i: "lock", l: "LOCKED · needs a prerequisite" },
+    { s: "torch", x: TORCH.od, l: "OVERDUE · red torch" }, { s: "torch", x: TORCH.tdy, l: "DUE TODAY · amber torch" }, { s: "torch", x: TORCH.up, l: "DUE LATER · blue torch" }
+  ] : [
+    ...Object.keys(STL).map(k => ({ i: ZICO[k], l: "ZONE " + STL[k] })),
+    ...Object.entries(GATE).map(([k, [i, l]]) => ({ i, l: "FINAL BOSS · " + l }))
+  ];
+  const crop = cv => {                                        // trim a sprite to its painted pixels and give it a whole-number scale
+    const w = cv.width, h = cv.height, d = cv.getContext("2d").getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return cv;
+    const cw = x1 - x0 + 1, ch = y1 - y0 + 1, n = document.createElement("canvas"), k = Math.max(1, Math.floor(28 / Math.max(cw, ch)));
+    n.width = cw; n.height = ch; n.getContext("2d").drawImage(cv, x0, y0, cw, ch, 0, 0, cw, ch); n.className = "wkc"; n.style.width = cw * k + "px"; n.style.height = ch * k + "px"; return n;
+  };
+  function mountKey(c) {
+    const wrap = $("wv") && $("wv").parentNode; if (!wrap) return;
+    wrap.querySelectorAll(".wkey").forEach(k => k.remove());   // post() also runs on window resize: never stack a second key on the first
+    const box = el("div", "wkey" + (WS.lg ? " min" : "")), head = el("div", "wkh"), btn = el("button", "wkb", ico("compass", "ib o")), grid = el("div", "wkg");
+    btn.type = "button"; btn.dataset.w = "lg"; btn.setAttribute("aria-expanded", String(!WS.lg)); btn.setAttribute("aria-label", WS.lg ? "Show map key" : "Hide map key"); btn.title = WS.lg ? "Show map key" : "Hide map key";
+    head.appendChild(btn); head.appendChild(el("span", "wkt", "MAP KEY")); box.appendChild(head);
+    grid.setAttribute("role", "list"); grid.setAttribute("aria-label", "Map key");
+    keyItems(c).forEach(it => {
+      const cell = el("span", "wki"); cell.tabIndex = 0; cell.setAttribute("role", "img"); cell.setAttribute("aria-label", it.l); cell.dataset.tip = it.l;
+      if (it.i) cell.innerHTML = ico(it.i); else cell.appendChild(crop(clone(sprite(it.s, it.x))));
+      grid.appendChild(cell);
+    });
+    box.appendChild(grid); wrap.appendChild(box);
   }
   function post() {
     const host = $("wv"); if (!host) return; valid(); host.textContent = "";
     if (!S.c.length) { host.innerHTML = `<div class="wempty card2"><h3>No zones yet</h3><p>Every course becomes a zone on the map. Add your first course to start exploring.</p><button class="g big" data-a="addc">${ico("add", "ib")}Add course</button></div>`; return; }
     const sc = SC, c = S.c.find(x => x.id === WS.z);
     if (c) { zoneView(host, sc, c); panel(c); } else { mapView(host, sc); panelMap(); }
+    if (!WS.edit) mountKey(c);
   }
   document.addEventListener("click", async e => {
     const b = e.target.closest("[data-w]"); if (!b || V !== "quest") return; const a = b.dataset.w, c = S.c.find(x => x.id === WS.z);
     const tid = b.dataset.id, tk = tid && TK(tid), zc = S.c.find(x => x.id === WS.zsel);
     if (a === "enter") { if (WS.edit) { WS.zsel = b.dataset.z; render(); } else { WS.z = b.dataset.z; WS.sel = null; S.lz = WS.z; save(); render(); } }
     else if (a === "goin") { WS.z = b.dataset.z; WS.sel = null; WS.zsel = null; S.lz = WS.z; save(); render(); }
+    else if (a === "lg") { WS.lg = !WS.lg; const k = b.closest(".wkey"); if (k) { k.classList.toggle("min", WS.lg); b.setAttribute("aria-expanded", String(!WS.lg)); b.setAttribute("aria-label", WS.lg ? "Show map key" : "Hide map key"); b.title = b.getAttribute("aria-label"); } }
     else if (a === "rvx") { WS.rv = false; render(); }
     else if (a === "edit") { WS.edit = !WS.edit; WS.sel = null; WS.zsel = null; render(); }
     else if (a === "zclose") { WS.zsel = null; render(); }

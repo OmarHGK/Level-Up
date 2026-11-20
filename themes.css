@@ -15,6 +15,7 @@
   --hi:#9a7aff66;--lo:#00000077;--in:#2ee6ff40;--st:#2ee6ff;--seg:#080818;--wo:.95;
   --world:url(assets/themes/neon.svg) bottom center/100% auto no-repeat,url(assets/themes/neon-sky.svg) 0 0/384px 256px repeat,linear-gradient(180deg,#05051a 0%,#1a0a44 55%,#3d1060 100%);
   --pat:linear-gradient(#ffffff07 1px,transparent 1px) 0 0/100% 8px;
+  --lg-bg:color-mix(in srgb,var(--pn) 85%,#000);--lg-bd:var(--bd);--lg-in:var(--in);--lg-ink:var(--c);--lg-ft:"Press Start 2P",monospace;--lg-sh:var(--shc);--lg-bw:3px;--lg-pat:linear-gradient(#ffffff08 1px,transparent 1px) 0 0/100% 4px;
 }
 /* ───── MIDNIGHT · moonlit castle, indigo + gold double lines ───── */
 :root[data-theme="midnight"],.tp[data-theme="midnight"]{
@@ -26,6 +27,7 @@
   --hi:#7a88d0aa;--lo:#00000088;--in:#f2d27a66;--st:#f2d27a;--seg:#0a0e22;--wo:.9;
   --world:url(assets/themes/midnight.svg) bottom center/100% auto no-repeat,url(assets/themes/midnight-sky.svg) 0 0/384px 256px repeat,linear-gradient(180deg,#050816 0%,#0e1640 70%,#1a2258 100%);
   --pat:none;
+  --lg-bg:color-mix(in srgb,var(--pn) 88%,#000);--lg-bd:var(--bd);--lg-in:var(--in);--lg-ink:var(--acc2);--lg-ft:"JetBrains Mono",monospace;--lg-sh:var(--shc);--lg-bw:3px;--lg-pat:none;
 }
 /* ───── EVERGREEN · wooden frames over a sunlit forest ───── */
 :root[data-theme="evergreen"],.tp[data-theme="evergreen"]{
@@ -37,6 +39,7 @@
   --hi:#b8925a;--lo:#3a2610;--in:#b8925a70;--st:#d8b070;--seg:#0f2218;--wo:.8;
   --world:url(assets/themes/evergreen.svg) bottom center/100% auto no-repeat,url(assets/themes/evergreen-sky.svg) 0 14px/576px 144px repeat-x,linear-gradient(180deg,#1b4a5c 0%,#2a6a5a 55%,#2f7a4a 100%);
   --pat:radial-gradient(#ffffff0a 1px,transparent 1.4px) 0 0/10px 10px;
+  --lg-bg:#d9c892;--lg-bd:var(--bd);--lg-in:#8a663880;--lg-ink:#3a2610;--lg-ft:"Press Start 2P",monospace;--lg-sh:var(--shc);--lg-bw:4px;--lg-pat:radial-gradient(#6a4a2a26 1px,transparent 1.4px) 0 0/8px 8px;
 }
 /* ───── QUEST JOURNAL · desert ruins, copper leather and gold ───── */
 :root[data-theme="journal"],.tp[data-theme="journal"]{
@@ -48,6 +51,7 @@
   --hi:#ffd89a66;--lo:#00000088;--in:#f2c14e55;--st:#f2c14e;--seg:#180f09;--wo:.92;
   --world:url(assets/themes/journal.svg) bottom center/100% auto no-repeat,url(assets/themes/journal-sky.svg) 0 0/384px 256px repeat,linear-gradient(180deg,#120a14 0%,#3a2030 45%,#7a3e28 80%,#a8622e 100%);
   --pat:none;
+  --lg-bg:#e8d9ae;--lg-bd:var(--bd);--lg-in:#8e5c2c88;--lg-ink:#4b3b2e;--lg-ft:"JetBrains Mono",monospace;--lg-sh:var(--shc);--lg-bw:3px;--lg-pat:radial-gradient(120% 120% at 50% 50%,transparent 55%,#a8936a66 100%);
 }
 
 /* ───── scene behind the content ───── */
@@ -166,4 +170,4 @@ dialog{box-shadow:inset 0 0 0 2px var(--in),6px 6px 0 var(--shc)}
 .tp .pc1{display:flex;flex-direction:column;gap:3px;padding:4px;width:34%;background:var(--p2);border:2px solid var(--bd);box-shadow:inset 0 0 0 1px var(--in)}
 .tp .pc1 i{display:block;height:4px;width:80%;background:var(--tx)}.tp .pc1 i.s{width:55%;background:var(--mu)}
 .tp .pc1 i.p{height:5px;width:100%;background:var(--pri)}
-.tp .sws{position:absolute;left:6px;bottom:5px;display:flex;gap:3px}.tp .sws i{display:block;width:12px;height:7px;border:1px solid var(--shc)} 
+.tp .sws{position:absolute;left:6px;bottom:5px;display:flex;gap:3px}.tp .sws i{display:block;width:12px;height:7px;border:1px solid var(--shc)}
