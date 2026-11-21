@@ -569,7 +569,7 @@
     const b = e.target.closest("[data-cs]"); if (!b) return; const a = b.dataset.cs, m = document.querySelector(".wmodal"), c = document.querySelector(".wcut");
     if (a === "no" && m) close(m); else if (a === "yes" && m) { close(m); cutscene(false); } else if (a === "skip" && c) c._skip(); else if (a === "done" && c) c._done();
   });
-  document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const m = document.querySelector(".wmodal"), c = document.querySelector(".wcut"); if (m) close(m); else if (c) { if (c.querySelector(".cs-card")) c._done(); else c._skip(); } });
+  document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const c = document.querySelector(".wcut"); if (c) { if (c.querySelector(".cs-card")) c._done(); else c._skip(); } });
   /* the prompt appears the moment the last zone gets cleared (from any screen); NO leaves the gate ready on the map */
   /* a brand-new course wakes a defeated boss: it can be fought again once every zone is cleared */
   const revive = () => { S.final.defeated = false; WS.rv = true; save(); toast("BOSS REVIVED · a new course woke it", "bad", 3200); };

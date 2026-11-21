@@ -292,6 +292,56 @@ const freeZ=()=>{const u=new Set(S.c.map(c=>c.z));let z=0;while(u.has(z))z++;ret
 const mkCourse=n=>{const u=[0,0,0,0,0];S.c.forEach(x=>u[x.k]++);const c={id:uid(),n,t:[],k:u.indexOf(Math.min(...u)),z:freeZ()};S.c.push(c);return c};
 function ask(t,v){return new Promise(r=>{$("di").value=v;$("di").placeholder=t;$("dlg").returnValue="";$("dlg").onclose=()=>r($("dlg").returnValue==="ok"&&$("di").value.trim()?$("di").value.trim():null);$("dlg").showModal();$("di").select()})}
 function yes(m){return new Promise(r=>{$("cm").textContent=m;$("cdlg").returnValue="";$("cdlg").onclose=()=>r($("cdlg").returnValue==="ok");$("cdlg").showModal()})}
+/* ───── layers: Esc and a click outside close the topmost open layer, one rule for every dialog, panel, popover and menu ─────
+   Order, top first: boss prompt, popovers, dialogs (newest first), context menu, quest side panel, assistant panel, Quest Map edit mode.
+   Forms with typing in them (new task, event editor, name prompt, assistant key/message) ask before discarding; Cancel keeps them open.
+   Destructive confirmations close as Cancel. All listeners are registered once here, so opening and closing never adds or stacks any. */
+const LY=(()=>{
+  const DLG=[],OPN={},CONF=new Set();let down=null,lastEl=null;
+  const sigOf=el=>{if(!el||!el.tagName)return"";if(el.id)return"#"+CSS.escape(el.id);const q=v=>String(v).replace(/["\\]/g,"\\$&"),d=[...el.attributes].filter(a=>/^(data-|aria-label$|title$)/.test(a.name)).map(a=>`[${a.name}="${q(a.value)}"]`).join(""),p=el.closest("[data-id]");return(p&&p!==el?`[data-id="${q(p.dataset.id)}"] `:"")+el.tagName.toLowerCase()+d};
+  const stamp=el=>el&&el.tagName&&el!==document.body?{el,sig:sigOf(el)}:null;
+  const back=r=>{if(!r)return;setTimeout(()=>{let e=r.el&&r.el.isConnected?r.el:(r.sig?document.querySelector(r.sig):null);if(e&&e.focus)e.focus({preventScroll:true})},0)};
+  const hit=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
+  /* what counts as "typed input" per form; compared with a snapshot taken when the dialog opened */
+  const SIG={tdlg:()=>($("ntx")?$("ntx").value.trim():"")+"|"+(NT.due||""),edlg:()=>($("etx")?$("etx").value:"")+"|"+(typeof ED!=="undefined"&&ED?[ED.date&&+ED.date,ED.st,ED.en,ED.k,ED.r].join(","):""),dlg:()=>$("di").value};
+  const aiDirty=()=>{const k=$("aik"),m=$("aimod"),i=$("aiin");return!!((k&&k.value)||(i&&i.value.trim())||(m&&AI.st&&m.value.trim()!==(AI.st.model||"").trim()))};
+  const CLOSE={xdlg:()=>applyDue("x")};                              /* the due picker also clears its own state */
+  const sm=HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal=function(){if(!DLG.some(r=>r.d===this))DLG.push({d:this,opener:stamp(document.activeElement)||stamp(lastEl),snap:SIG[this.id]?SIG[this.id]():null});sm.call(this)};
+  document.addEventListener("close",e=>{const i=DLG.findIndex(r=>r.d===e.target);if(i>-1)back(DLG.splice(i,1)[0].opener)},true);
+  const popOpen=()=>[...document.querySelectorAll(".pop")].some(p=>!p.hidden);
+  const top=()=>{
+    if(document.querySelector(".wcut"))return null;                                /* the boss cutscene keeps its own Esc (skip) */
+    const w=document.querySelector(".wmodal");if(w)return{id:"wm",el:w,inside:t=>!!t.closest(".wm"),close:()=>w.remove()};
+    if(popOpen())return{id:"pop",inside:t=>!!t.closest(".pk"),close:closePk};
+    for(let i=DLG.length-1;i>=0;i--){const r=DLG[i];if(!r.d.open){DLG.splice(i,1);continue}return{id:r.d.id,modal:true,el:r.d,dirty:()=>!!SIG[r.d.id]&&SIG[r.d.id]()!==r.snap,close:CLOSE[r.d.id]||(()=>r.d.close())}}
+    const m=$("cmn");if(m&&!m.hidden)return{id:"cmn",inside:t=>!!t.closest("#cmn"),close:hideMn};
+    const p=$("wpn");if(p&&!p.hidden)return{id:"wpn",inside:t=>!!t.closest("#wpn"),keep:'[data-w="sel"],[data-w="enter"],[data-w="plot"]',close:()=>{const s=WORLD.state;s.sel=null;s.zsel=null;render()}};
+    const a=$("aip");if(a&&!a.hidden)return{id:"aip",inside:t=>!!t.closest("#aip"),keep:'[data-ai="toggle"]',dirty:aiDirty,close:()=>{AI.open=false;aiShell()}};
+    if(typeof V!=="undefined"&&V==="quest"&&WORLD.state.edit)return{id:"qe",inside:()=>true,close:()=>{const s=WORLD.state;s.edit=false;s.sel=null;s.zsel=null;render()}};   /* Quest Map edit mode: Esc = "Done editing"; the whole map is its surface, so a click never ends it */
+    return null};
+  async function request(L,restore){
+    if(CONF.has(L.id))return;
+    if(L.dirty&&L.dirty()){CONF.add(L.id);const prev=document.activeElement,ok=await yes("You have unsaved input. Confirm to discard it, or Cancel to keep editing.");CONF.delete(L.id);if(!ok){if(prev&&prev.isConnected&&prev.focus)prev.focus();return}}
+    L.close();if(restore)back(OPN[L.id])}
+  document.addEventListener("keydown",e=>{if(e.key!=="Escape"||e.defaultPrevented||e.isComposing)return;const L=top();if(!L)return;e.preventDefault();request(L,true)});
+  document.addEventListener("cancel",e=>{if(!(e.target instanceof HTMLDialogElement))return;e.preventDefault();const L=top();if(L&&L.el===e.target)request(L,true)},true);   /* safety net for any other route to a dialog cancel */
+  document.addEventListener("pointerdown",e=>{down={t:e.target,x:e.clientX,y:e.clientY}},true);
+  document.addEventListener("click",e=>{
+    const t=e.target;if(t.closest&&t.closest("button,a,[tabindex],input,select,textarea,[data-go],[data-w],[data-ai]"))lastEl=t.closest("button,a,[tabindex],input,select,textarea")||t;
+    const L=top();if(!L)return;const ptr=e.detail>0&&down;
+    if(ptr&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)return;                /* a drag (pan, text selection) is not a click */
+    let out;
+    if(L.modal)out=ptr&&t===L.el&&down.t===L.el&&!hit(L.el,e);                       /* backdrop: the click landed outside the dialog box */
+    else out=!L.inside(t)&&!(L.keep&&t.closest(L.keep))&&(!ptr||!L.inside(down.t));
+    if(!out)return;
+    if(L.dirty&&L.dirty()){e.preventDefault();e.stopPropagation()}                   /* hold the click while we ask */
+    request(L,L.modal)},true);
+  /* remember what opened each panel/popover/menu so Esc can hand focus back to it */
+  const nm=()=>({pop:popOpen(),cmn:!!$("cmn")&&!$("cmn").hidden,wpn:!!$("wpn")&&!$("wpn").hidden,aip:!!$("aip")&&!$("aip").hidden,qe:typeof V!=="undefined"&&V==="quest"&&!!WORLD.state.edit,wm:!!document.querySelector(".wmodal")});
+  new MutationObserver(()=>{const s=nm();for(const k in s){if(s[k]&&!OPN[k])OPN[k]=stamp(lastEl);else if(!s[k])delete OPN[k]}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});
+  return{top,request};
+})();
 /* ───── pixel icons (8x8 bitmaps drawn in the current text colour) and hero portraits ───── */
 const ICO={
   dash:["...##...","..####..",".######.","########",".######.",".##..##.",".##..##.",".######."],
@@ -465,7 +515,6 @@ document.addEventListener("contextmenu",e=>{
   m.style.left=Math.max(4,Math.min(e.clientX,innerWidth-m.offsetWidth-8))+"px";m.style.top=Math.max(4,Math.min(e.clientY,innerHeight-m.offsetHeight-8))+"px";
 });
 document.addEventListener("scroll",hideMn,true);
-document.addEventListener("keydown",e=>{if(e.key==="Escape")hideMn()});
 function saveEv(){
   const s=mkT(ED.st),e=mkT(ED.en),t=$("etx").value.trim()||"Untitled",r=ED.r;
   if(ED.id){const ev=S.cal.find(x=>x.id===ED.id);ev.s+=s-ED.os;ev.e=ev.s+(e-s);Object.assign(ev,{t,k:ED.k,r});if(!r)delete ev.u}
