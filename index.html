@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; script-src 'self' 'unsafe-inline'">
 <title>Level Up</title>
 <script>try{const t=localStorage.getItem("lu-theme");if(/^(neon|midnight|evergreen|journal)$/.test(t))document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="node_modules/@fontsource/press-start-2p/latin-400.css">
@@ -11,13 +11,13 @@
 <style>
 /* ───── layout and components. Every colour comes from the theme tokens in themes.css. The palette hues (g c m a r) keep their meaning in every theme:
    green = done/easy, cyan = in progress/medium difficulty, magenta = high priority, amber = medium priority/today, red = overdue/danger/hard ───── */
-:root{--nh:56px;color-scheme:var(--cs);--ln:color-mix(in srgb,var(--bd) 33%,transparent);--ln2:color-mix(in srgb,var(--bd) 40%,transparent);--ln3:color-mix(in srgb,var(--bd) 60%,transparent);--onbg:color-mix(in srgb,var(--pri) 16%,var(--pn))}
+:root{--nh:56px;--tbh:32px;color-scheme:var(--cs);--ln:color-mix(in srgb,var(--bd) 33%,transparent);--ln2:color-mix(in srgb,var(--bd) 40%,transparent);--ln3:color-mix(in srgb,var(--bd) 60%,transparent);--onbg:color-mix(in srgb,var(--pri) 16%,var(--pn))}
 *{box-sizing:border-box}
-body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:17px/1.45 "JetBrains Mono",monospace}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:17px/1.45 "JetBrains Mono",monospace;cursor:var(--cur-arrow,default)}
 body.crt::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,var(--scan) 2px 3px);z-index:50}
 .px,h2,h3,button,.rk,.bl{font-family:"Press Start 2P",monospace}
 button,input,select{font:inherit;color:inherit}
-button{background:var(--p2);border:3px solid var(--bd);box-shadow:4px 4px 0 var(--shc);padding:12px 16px;cursor:pointer;font-size:12px;text-transform:uppercase;line-height:1.3}
+button{background:var(--p2);border:3px solid var(--bd);box-shadow:4px 4px 0 var(--shc);padding:12px 16px;cursor:var(--cur-pointer,pointer);font-size:12px;text-transform:uppercase;line-height:1.3}
 button:hover{border-color:var(--acc);color:var(--acc)}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shc)}
@@ -68,9 +68,9 @@ dialog form{display:flex;gap:10px;flex-wrap:wrap}#cm{width:100%;max-width:420px;
 .tabs{display:flex;gap:10px;margin-bottom:16px}.tabs button.on{border-color:var(--pri);background:var(--onbg);color:var(--pri)}
 .sm{font-size:12px}
 #fl{position:absolute;font-size:44px;line-height:1;color:var(--a);text-shadow:0 0 10px var(--a);z-index:2}
-.questw{display:flex;flex-direction:column;height:calc(100vh - var(--nh) - 48px)}.dh{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}.dl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.dl h2{flex:none}
+.questw{display:flex;flex-direction:column;height:calc(100vh - var(--tbh) - var(--nh) - 48px)}.dh{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}.dl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.dl h2{flex:none}
 .pc{padding:10px 14px;display:flex;gap:14px;align-items:center}.pc .rk{font-size:12px;margin-bottom:4px}.pc .xb{width:200px;height:12px;margin-top:6px}.pc .st{font-size:12px}
-.calw{display:flex;flex-direction:column;height:calc(100vh - var(--nh) - 48px)}
+.calw{display:flex;flex-direction:column;height:calc(100vh - var(--tbh) - var(--nh) - 48px)}
 .ct{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.ct h2{flex:1;min-width:220px}.ct button.on{border-color:var(--pri);background:var(--onbg);color:var(--pri)}
 .cw{flex:1;min-height:0;display:flex;flex-direction:column;border:3px solid var(--bd);background:var(--pn)}
 .chd{display:grid;grid-template-columns:56px repeat(7,minmax(0,1fr));border-bottom:3px solid var(--bd);background:var(--p2)}
@@ -85,9 +85,9 @@ dialog form{display:flex;gap:10px;flex-wrap:wrap}#cm{width:100%;max-width:420px;
 .now{position:absolute;left:0;right:0;height:3px;background:var(--r);box-shadow:0 0 8px var(--r);z-index:3;pointer-events:none}
 .mh{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--p2);border-bottom:3px solid var(--bd)}.mh div{padding:10px 4px;font:10px "Press Start 2P";color:var(--mu);text-align:center}
 .mg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.mc{border-left:2px solid var(--ln);border-top:2px solid var(--ln);padding:4px;overflow:hidden;cursor:pointer;min-height:0}.mc:hover{background:var(--hov)}
+.mc{border-left:2px solid var(--ln);border-top:2px solid var(--ln);padding:4px;overflow:hidden;cursor:var(--cur-pointer,pointer);min-height:0}.mc:hover{background:var(--hov)}
 .mc>b{font:11px "Press Start 2P";color:var(--mu)}.mc.ot>b{opacity:.4}
-.chip{margin-top:3px;font-size:11px;padding:1px 5px;border-left:4px solid var(--ec);background:color-mix(in srgb,var(--ec) 22%,var(--p2));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.chip span{color:var(--mu);margin-right:5px}
+.chip{margin-top:3px;font-size:11px;padding:1px 5px;border-left:4px solid var(--ec);background:color-mix(in srgb,var(--ec) 22%,var(--p2));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:var(--cur-pointer,pointer)}.chip span{color:var(--mu);margin-right:5px}
 .more{font-size:11px;color:var(--acc);margin-top:3px}
 #edlg{width:min(540px,92vw);background:var(--pn);color:var(--tx);border:4px solid var(--acc);padding:18px}#edlg::backdrop{background:var(--scrim)}
 #edlg h3{margin:0 0 14px}#edlg>div>input,#edlg .row input,#edlg select{flex:1;min-width:0}#edlg>div>input{width:100%}
@@ -166,7 +166,7 @@ span.df{font:8px "Press Start 2P";padding:5px 6px;display:inline-block;border:0}
 #gmd i{display:block;width:10px;height:10px;background:var(--acc);box-shadow:3px 3px 0 var(--shc);animation:gmdot 1.2s steps(1,end) infinite}
 #gmd i:nth-child(2){animation-delay:.2s}#gmd i:nth-child(3){animation-delay:.4s}
 @keyframes gmdot{0%{transform:translateY(0)}25%{transform:translateY(-8px)}50%,100%{transform:translateY(0)}}
-#gmb{position:absolute;top:50%;right:calc(100% + 10px);transform:translateY(-50%);width:max-content;max-width:280px;padding:10px 12px;background:var(--pn);border:3px solid var(--acc);box-shadow:4px 4px 0 var(--shc);font-size:14px;line-height:1.4;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#gmb{position:absolute;top:50%;right:calc(100% + 10px);transform:translateY(-50%);width:max-content;max-width:280px;padding:10px 12px;background:var(--pn);border:3px solid var(--acc);box-shadow:4px 4px 0 var(--shc);font-size:14px;line-height:1.4;cursor:var(--cur-pointer,pointer);display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 #gmb[hidden]{display:none}#gmb.rt{right:auto;left:calc(100% + 10px)}#gmb.err{border-color:var(--r)}
 #gmb .gmt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 #gmb .lk{padding:2px 0;border:0;text-decoration:underline}
@@ -266,6 +266,7 @@ span.df{font:8px "Press Start 2P";padding:5px 6px;display:inline-block;border:0}
 <link rel="stylesheet" href="focus.css">
 </head>
 <body class="crt">
+<div id="tb"></div><div id="rsz" aria-hidden="true"></div>
 <header id="nav"></header>
 <div id="wrap"><main id="mn"></main></div>
 <aside id="aip" hidden></aside>
@@ -400,7 +401,10 @@ const ICO={
   warn:["...##...","..####..","..#..#..",".##..##.",".##..##.","########","###..###","########"],
   boss:[".######.","########","##.##.##","##.##.##","########",".######.",".#.##.#.",".#.##.#."],
   lock:["..####..",".#....#.",".#....#.","########","###..###","###..###","###..###","########"],
-  compass:["..####..",".#.##.#.","#..##..#","#.####.#","#.####.#","#..##..#",".#.##.#.","..####.."]
+  compass:["..####..",".#.##.#.","#..##..#","#.####.#","#.####.#","#..##..#",".#.##.#.","..####.."],
+  min:["........","........","........","........","........","........","########","########"],
+  max:["########","########","#......#","#......#","#......#","#......#","#......#","########"],
+  rest:["..######","..#....#","######.#","#....#.#","#....#.#","#....###","#....#..","######.."]
 };
 const ico=(n,c="",l="")=>{let d="";ICO[n].forEach((r,y)=>{for(let x=0;x<8;){if(r[x]!=="#"){x++;continue}let w=1;while(r[x+w]==="#")w++;d+=`M${x} ${y}h${w}v1h-${w}z`;x+=w}});return`<svg class="ico ${c}" viewBox="0 0 8 8" shape-rendering="crispEdges" ${l?`role="img" aria-label="${l}"`:'aria-hidden="true"'}><path fill="currentColor" d="${d}"/></svg>`};
 const pt=(s,c="s3")=>`<span class="pt ${c}">${CH.icon(s)}</span>`;
@@ -548,7 +552,7 @@ document.addEventListener("contextmenu",e=>{
   const t=e.target.closest(".ev,.chip");if(!t||!t.dataset.ev)return;
   e.preventDefault();CM={id:t.dataset.ev,os:+t.dataset.os};
   const m=$("cmn");m.innerHTML='<button type="button" data-mn="edit">'+ico("edit","ib")+'Edit</button><button type="button" class="bad" data-mn="del">'+ico("del","ib")+'Delete</button>';m.hidden=false;
-  m.style.left=Math.max(4,Math.min(e.clientX,innerWidth-m.offsetWidth-8))+"px";m.style.top=Math.max(4,Math.min(e.clientY,innerHeight-m.offsetHeight-8))+"px";
+  m.style.left=Math.max(4,Math.min(e.clientX,innerWidth-m.offsetWidth-8))+"px";m.style.top=Math.max($("tb").offsetHeight+4,Math.min(e.clientY,innerHeight-m.offsetHeight-8))+"px";
 });
 document.addEventListener("scroll",hideMn,true);
 function saveEv(){
@@ -737,6 +741,7 @@ document.addEventListener("mousemove",e=>{
   if(!cm)return;
   if(Math.abs(e.clientX-cm.x)+Math.abs(e.clientY-cm.y)>4)cm.moved=1;
   if(!cm.moved)return;
+  if(cm.t==="mv")document.body.classList.add("caldrag");
   if(cm.t==="mv"){const c=colAt(e.clientX);let m=Math.round((e.clientY-c.getBoundingClientRect().top-cm.off)/HH*4)*15;m=Math.max(0,Math.min(1440-cm.dm,m));cm.col=c;cm.m=m;c.appendChild(cm.el);Object.assign(cm.el.style,{top:m/60*HH+"px",left:"0",width:"100%",zIndex:9})}
   else if(cm.t==="rz"){const m=Math.min(1440,Math.max(cm.sm+15,minAt(cm.col,e.clientY)));cm.m=m;cm.el.style.height=(m-cm.sm)/60*HH+"px"}
   else{const m1=minAt(cm.col,e.clientY);let a=Math.min(cm.m0,m1),b=Math.max(cm.m0,m1);if(b-a<15)b=a+15;cm.a=a;cm.b=Math.min(b,1440);
@@ -744,6 +749,7 @@ document.addEventListener("mousemove",e=>{
     cm.g.style.top=a/60*HH+"px";cm.g.style.height=(cm.b-a)/60*HH+"px"}
 });
 document.addEventListener("mouseup",()=>{
+  document.body.classList.remove("caldrag");
   if(!cm)return;const c=cm;cm=null;
   if(c.t==="nw"){c.g&&c.g.remove();const a=c.moved?c.a:c.m0,b=c.moved?c.b:Math.min(1440,c.m0+60);openEv(null,at(c.col,a),at(c.col,b));return}
   const ev=c.ev;
@@ -1015,16 +1021,16 @@ document.addEventListener("keydown",e=>{if(e.target.id==="aiin"&&e.key==="Enter"
 const GM={r:20,b:20,m:14,sleep:30000};
 try{const v=JSON.parse(sessionStorage.getItem("gm"));if(v&&isFinite(v.r)&&isFinite(v.b)){GM.r=v.r;GM.b=v.b}}catch(e){}
 const gmVW=()=>document.documentElement.clientWidth,gmVH=()=>document.documentElement.clientHeight;
-function gmClamp(){const w=$("gmw");GM.r=Math.min(Math.max(GM.m,GM.r),Math.max(GM.m,gmVW()-w.offsetWidth-GM.m));GM.b=Math.min(Math.max(GM.m,GM.b),Math.max(GM.m,gmVH()-w.offsetHeight-GM.m));w.style.right=GM.r+"px";w.style.bottom=GM.b+"px"}
+function gmClamp(){const w=$("gmw");GM.r=Math.min(Math.max(GM.m,GM.r),Math.max(GM.m,gmVW()-w.offsetWidth-GM.m));GM.b=Math.min(Math.max(GM.m,GM.b),Math.max(GM.m,gmVH()-$("tb").offsetHeight-w.offsetHeight-GM.m));w.style.right=GM.r+"px";w.style.bottom=GM.b+"px"}
 function gmPanel(){   /* above Gemmy when there is room, else beside it; never over it */
   const p=$("aip");if(p.hidden)return;
-  const g=$("gmw").getBoundingClientRect(),W=gmVW(),H=gmVH(),M=8,G=12,PW=Math.min(460,W-2*M),up=g.top-M-G;
+  const g=$("gmw").getBoundingClientRect(),W=gmVW(),H=gmVH(),TB=$("tb").offsetHeight,M=8,G=12,PW=Math.min(460,W-2*M),up=g.top-TB-M-G;
   let l,t,h;
   if(up>=400){h=Math.min(680,up);l=g.right-PW;t=g.top-G-h}
-  else if(g.left-M-G>=PW){h=Math.min(680,H-2*M);l=g.left-G-PW;t=g.bottom-h}
-  else if(W-g.right-M-G>=PW){h=Math.min(680,H-2*M);l=g.right+G;t=g.bottom-h}
+  else if(g.left-M-G>=PW){h=Math.min(680,H-TB-2*M);l=g.left-G-PW;t=g.bottom-h}
+  else if(W-g.right-M-G>=PW){h=Math.min(680,H-TB-2*M);l=g.right+G;t=g.bottom-h}
   else{h=Math.max(up,160);l=g.right-PW;t=g.top-G-h}
-  p.style.width=PW+"px";p.style.height=h+"px";p.style.left=Math.min(Math.max(M,l),W-PW-M)+"px";p.style.top=Math.max(M,Math.min(t,H-h-M))+"px";
+  p.style.width=PW+"px";p.style.height=h+"px";p.style.left=Math.min(Math.max(M,l),W-PW-M)+"px";p.style.top=Math.max(TB+M,Math.min(t,H-h-M))+"px";
 }
 let gmT=0,gmSl=0,gmDone=false,gmAsl=false;
 const gmState=()=>{$("gmw").dataset.s=AI.busy&&!AI.open?"think":gmDone?"done":gmAsl?"sleep":"idle"};
@@ -1055,6 +1061,24 @@ function gmSync(){if(AI.open)gmBubbleHide();gmClamp();gmPanel();gmWake()}
   w.addEventListener("pointerenter",gmWake);
   addEventListener("resize",()=>{gmClamp();gmPanel()});
   gmClamp();gmWake();
+})();
+
+/* ───────── Custom title bar (frameless window): buttons, maximize state, edge resize ───────── */
+(()=>{
+  const tb=$("tb"),rz=$("rsz"),W=window.api||{};
+  tb.innerHTML=`<div class="tbl">${ico("fire")}<span class="tbn">Level Up</span></div><div class="tbc"><button type="button" class="tbb" data-win="min" title="Minimize" aria-label="Minimize">${ico("min")}</button><button type="button" class="tbb" data-win="max" id="tbmx" title="Maximize" aria-label="Maximize">${ico("max")}</button><button type="button" class="tbb shut" data-win="close" title="Close" aria-label="Close">${ico("x")}</button></div>`;
+  rz.innerHTML=["n","s","e","w","ne","nw","se","sw"].map(d=>`<i data-rs="${d}"></i>`).join("");
+  const setMax=m=>{document.body.classList.toggle("maxd",!!m);const b=$("tbmx");b.innerHTML=ico(m?"rest":"max");b.title=b.ariaLabel=m?"Restore":"Maximize"};
+  const act={min:()=>W.winMinimize&&W.winMinimize(),max:()=>W.winToggleMax&&W.winToggleMax().then(setMax),close:()=>W.winClose&&W.winClose()};
+  tb.addEventListener("click",e=>{const b=e.target.closest("[data-win]");if(b)act[b.dataset.win]()});
+  if(W.winIsMax)W.winIsMax().then(setMax);
+  if(W.onWinState)W.onWinState(setMax);
+  /* resize from the edges: the page reports how far the pointer moved since the press, the main process sets the bounds */
+  let rs=null,raf=0,last=null;
+  rz.addEventListener("pointerdown",e=>{const z=e.target.closest("[data-rs]");if(!z||e.button!==0||!W.winResize)return;e.preventDefault();z.setPointerCapture(e.pointerId);rs={edge:z.dataset.rs,x:e.screenX,y:e.screenY};W.winResizeStart()});
+  rz.addEventListener("pointermove",e=>{if(!rs)return;last={dx:e.screenX-rs.x,dy:e.screenY-rs.y};if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(rs&&last)W.winResize(rs.edge,last.dx,last.dy)})});
+  const stop=()=>{if(rs&&last)W.winResize(rs.edge,last.dx,last.dy);rs=null;last=null};
+  ["pointerup","pointercancel","lostpointercapture"].forEach(n=>rz.addEventListener(n,stop));
 })();
 </script>
 </body>

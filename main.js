@@ -211,6 +211,27 @@ ipcMain.handle('ai:ask', async (_, p) => {
   return r;
 });
 
+// ───────── Frameless window: title bar buttons and edge resizing (the page draws the bar, see #tb in index.html) ─────────
+const winOf = e => BrowserWindow.fromWebContents(e.sender);
+ipcMain.handle('win:minimize', e => { const w = winOf(e); if (w) w.minimize(); });
+ipcMain.handle('win:toggleMax', e => { const w = winOf(e); if (!w) return false; w.isMaximized() ? w.unmaximize() : w.maximize(); return w.isMaximized(); });
+ipcMain.handle('win:close', e => { const w = winOf(e); if (w) w.close(); });
+ipcMain.handle('win:isMax', e => { const w = winOf(e); return !!w && w.isMaximized(); });
+// Resizing: the page sends the press (start) and then how far the pointer moved since it, per edge. Bounds are always computed from the start rectangle.
+let resizeFrom = null;
+ipcMain.on('win:resizeStart', e => { const w = winOf(e); resizeFrom = w && !w.isMaximized() && !w.isFullScreen() ? w.getBounds() : null; });
+ipcMain.on('win:resize', (e, edge, dx, dy) => {
+  const w = winOf(e), b = resizeFrom;
+  if (!w || !b || !/^(n|s|e|w|ne|nw|se|sw)$/.test(edge) || !Number.isFinite(dx) || !Number.isFinite(dy)) return;
+  const [minW, minH] = w.getMinimumSize();
+  let { x, y, width, height } = b;
+  if (edge.includes('e')) width = Math.max(minW, b.width + dx);
+  if (edge.includes('s')) height = Math.max(minH, b.height + dy);
+  if (edge.includes('w')) { width = Math.max(minW, b.width - dx); x = b.x + b.width - width; }
+  if (edge.includes('n')) { height = Math.max(minH, b.height - dy); y = b.y + b.height - height; }
+  w.setBounds({ x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) });
+});
+
 // One-time migration: copy data from the old "courses-board" folder
 function migrate() {
   try {
@@ -224,9 +245,11 @@ function migrate() {
 
 app.whenReady().then(() => {
   migrate();
-  const w = new BrowserWindow({ width: 1280, height: 820, autoHideMenuBar: true, title: 'Level Up', show: false,
+  const w = new BrowserWindow({ width: 1280, height: 820, minWidth: 760, minHeight: 540, frame: false, resizable: true, autoHideMenuBar: true, title: 'Level Up', show: false,
     icon: path.join(__dirname, 'build', 'icon.ico'),
     webPreferences: { preload: path.join(__dirname, 'preload.js') } });
+  w.on('maximize', () => w.webContents.send('win:state', true));
+  w.on('unmaximize', () => w.webContents.send('win:state', false));
   w.once('ready-to-show', () => w.show()); // show after the first paint so the saved theme never flashes the wrong colours
   setTimeout(() => { if (!w.isDestroyed() && !w.isVisible()) w.show(); }, 3000); // safety net
   w.loadFile('index.html');
