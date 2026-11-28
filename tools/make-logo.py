@@ -172,3 +172,5 @@ print('ok', OUT)
 
 
 
+
+sprite().resize((512, 512), Image.NEAREST).save(os.path.join(OUT, 'gemmy-512.png'))
